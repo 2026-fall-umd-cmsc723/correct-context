@@ -14,13 +14,13 @@
   Investigating and Intervening on Erroneous KV Cache Entries \\
   in Mathematical Reasoning}
 
-\author{Dileesha [Last Name] \\
+\author{Amey Varhade \\
+  {\tt avarhade@umd.edu} \\\And
+  Despoina [Last Name] \\
   {\tt email@domain} \\\And
   Joshua [Last Name] \\
   {\tt email@domain} \\\And
-  Despoina [Last Name] \\
-  {\tt email@domain} \\\And
-  Amey [Last Name] \\
+  Dileesha [Last Name] \\
   {\tt email@domain} \\\And
   Alexander Medeiros \\
   {\tt ajmed13@gmail.com} \\}
@@ -33,17 +33,25 @@
 
 \section{Introduction}
 
-Autoregressive language models generate text one token at a time, and every generated token remains permanently visible to the model through the key--value (KV) cache.
-This design choice has a subtle but important consequence: when a model produces an erroneous intermediate step during chain-of-thought reasoning, the faulty tokens stay in the cache and continue to influence all subsequent generation.
-Even if the model later ``self-corrects'' at the text level (for instance, by writing ``wait, that was wrong''), the erroneous key and value vectors remain in the cache and are still attended to during every future forward pass.
+% Autoregressive language models generate text one token at a time, and every generated token remains permanently visible to the model through the key--value (KV) cache.
+% This design choice has a subtle but important consequence: when a model produces an erroneous intermediate step during chain-of-thought reasoning, the faulty tokens stay in the cache and continue to influence all subsequent generation.
+% Even if the model later ``self-corrects'' at the text level (for instance, by writing ``wait, that was wrong''), the erroneous key and value vectors remain in the cache and are still attended to during every future forward pass.
+Most popular language models today are autoregressive, generating text token by token. Gradually, a “memory” is built, storing the key and value representations (KV caches) of the generated tokens. Within each forward step, this memory is attended-on by the model to inform the generation of the next token. By design, this module acts as an “append-only” memory: what is already written is immutable, and only new pairs can be added to the memory. This also holds even if the model makes mistakes during reasoning; the faulty KV caches generated will also permanently stay in the cache and participate in the context. Sometimes the model will recover at the text level and successfully proceed to the next reasoning step, but the erroneous KV caches can still influence future steps.
 
-This raises a natural question: \textbf{does retaining erroneous KV cache entries actually harm downstream accuracy, or are models robust to their own mistakes?}
+At the same time, erroneous computation is expensive in time, and may be more pronounced in small, less intelligent, language models: context that grows being filled with mistakes may significantly deteriorate performance. In particular, smaller language models have distinct and identifiable collapse-modes (e.g. rambling answers, failures in simple reasoning steps), that may be related with the immutability of the KV-cache memory.
 
-If the answer is yes---if stale errors poison future computation---then there is a strong motivation for developing mechanisms that actively manage the model's working memory.
-Recent work on context management has explored this space from several angles.
-\newcite{pencil2025} show that training small transformers to erase completed sub-computations from context can dramatically improve length generalization on combinatorial problems.
-\newcite{inftythink2026} demonstrate that compressing finished reasoning segments into summaries preserves performance while bounding context length.
-Meanwhile, \newcite{kvsteering2025} show that KV cache entries can be surgically edited at inference time to steer frozen model behavior.
+% This raises a natural question: \textbf{does retaining erroneous KV cache entries actually harm downstream accuracy, or are models robust to their own mistakes?}
+A natural question emerges: \textbf{is retaining KV cache pairs from erroneous reasoning steps harmful for the reasoning steps that follow? How does this affect small language models?}
+
+We propose a project centered around tackling this question for small language models, that may be commonly run in local commercial machines.
+Related work points towards a positive answer: active research focuses on 
+
+
+% If the answer is yes---if stale errors poison future computation---then there is a strong motivation for developing mechanisms that actively manage the model's working memory.
+% Recent work on context management has explored this space from several angles.
+% \newcite{pencil2025} show that training small transformers to erase completed sub-computations from context can dramatically improve length generalization on combinatorial problems.
+% \newcite{inftythink2026} demonstrate that compressing finished reasoning segments into summaries preserves performance while bounding context length.
+% Meanwhile, \newcite{kvsteering2025} show that KV cache entries can be surgically edited at inference time to steer frozen model behavior.
 
 Our project takes a complementary, empirically-driven approach.
 Rather than proposing a new context management architecture, we focus on \emph{measuring} the causal effect that erroneous KV entries have on downstream generation quality, and then testing whether simple, training-free cache interventions can mitigate those effects.
@@ -146,14 +154,19 @@ Several group members also have access to Apple Silicon machines with MPS suppor
 
 \subsection{Schedule}
 
-We plan to work collaboratively on all milestones, with individual leads noted below.
+We have roughly ten weeks between the proposal deadline (Oct.~9) and the final report (Dec.~18).
+The plan below works around course deadlines (Exam~1 on Oct.~19, HW~1 on Oct.~30, HW~2 on Dec.~2, Exam~2 on Dec.~9) and university breaks.
+The heaviest engineering is scheduled for weeks with no other coursework due, and Thanksgiving recess is kept as buffer.
+We plan to work on all milestones together.
 
 \begin{enumerate}
-    \item \textbf{Weeks 1--2: Data and infrastructure} (Amey, Alex). Select math benchmarks (GSM8K, MATH subsets). Implement error injection pipeline: methods for forcing erroneous tokens mid-generation. Build KV cache extraction and manipulation utilities (building on our existing \texttt{example-pruning.py} prototype).
-    \item \textbf{Weeks 3--5: Question 1 experiments} (Dileesha, Despoina). Run the $3 \times 3$ experimental grid across at least two model families. Collect attention maps and perplexity measurements. Perform statistical analysis of whether error removal significantly differs from random removal.
-    \item \textbf{Weeks 5--7: Question 2 interventions} (Josh, Alex). Implement hard removal, attention masking, and summary replacement interventions. Benchmark against baselines on the same problem sets.
-    \item \textbf{Weeks 7--8: Analysis and error diagnosis} (All). Deep-dive into failure cases. Characterize which types of errors are most harmful and which interventions are most effective.
-    \item \textbf{Weeks 9--10: Report and presentation} (All). Write the final report. Prepare figures, tables, and the class presentation.
+    \item \textbf{Oct.~10--18: Data and infrastructure.} Load GSM8K and the MATH subsets, and choose the models. Extend our \texttt{example-pruning.py} prototype into reusable KV cache extraction and manipulation utilities. Fall Break (Oct.~12--13) gives us extra time for this setup work.
+    \item \textbf{Oct.~19--Nov.~1: Error injection and pilot (lighter load).} With Exam~1 and HW~1 in this window, we will do smaller tasks: build the three error injection methods, measure clean-run accuracy, and run the full pipeline end to end on a small GSM8K pilot set.
+    \item \textbf{Nov.~2--15: Question 1 experiments.} Run the experimental grid (Table~\ref{tab:grid}) on at least two model families. Collect accuracy, perplexity, and attention measurements, and test whether removing erroneous entries differs significantly from removing random ones. \emph{Checkpoint (Nov.~15):} decide from the Question~1 results how to scope Question~2.
+    \item \textbf{Nov.~16--24: Question 2 interventions.} Build hard removal, attention masking, and summary replacement. Compare them against the greedy, self-consistency, and ``wait'' baselines on the same problem sets.
+    \item \textbf{Nov.~25--29: Thanksgiving buffer.} Catch up on any experiments that are behind and run long batch jobs. No new work is planned for these days.
+    \item \textbf{Nov.~30--Dec.~6: Analysis and error diagnosis.} Study the failure cases and identify which error types do the most harm and which interventions work best. All experiments are frozen by Dec.~6.
+    \item \textbf{Dec.~7--18: Final report.} Write the report and make the figures and tables. We aim to finish a full draft by the Reading Day (Dec.~12), leaving finals week for revisions, and submit by Dec.~18.
 \end{enumerate}
 
 \section{Data}
