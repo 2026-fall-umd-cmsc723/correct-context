@@ -3,28 +3,51 @@
 \usepackage[hyperref]{naaclhlt2019}
 \usepackage{times}
 \usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amsfonts}
 \usepackage{graphicx}
 \usepackage{booktabs}
-
+\usepackage{hyperref}
 \usepackage{url}
 
+\raggedbottom
+\flushbottom
 \aclfinalcopy 
 
-\title{Do Past Mistakes Haunt Transformers? \\
-  Investigating and Intervening on Erroneous KV Cache Entries \\
-  in Mathematical Reasoning}
+\title{KV Cache Steering for Improving Mathematical Reasoning in Small Language Models}
 
-\author{Amey Varhade \\
-  {\tt avarhade@umd.edu} \\\And
-  Despoina [Last Name] \\
-  {\tt email@domain} \\\And
-  Joshua [Last Name] \\
-  {\tt email@domain} \\\And
-  Dileesha [Last Name] \\
-  {\tt email@domain} \\\And
-  Alexander Medeiros \\
-  {\tt ajmed13@gmail.com} \\}
-  
+% \author{Amey Varhade \\
+%   {\tt avarhade@umd.edu} \\
+%   \And
+%   Despoina Kosmopoulou \\
+%   {\tt despoina@umd.edu} \\
+%   \And
+%   Joshua Au \\
+%   {\tt jau1@umd.edu} \\
+%   \and
+%   Dileesha Kannangara \\
+%   {\tt dileesha@umd.edu} \\
+%   \And
+%   Alexander Medeiros \\
+%   {\tt ajmed@umd.edu} \\}
+
+\author{
+Amey Varhade \\
+\texttt{avarhade@umd.edu}
+\And
+Despoina Kosmopoulou \\
+\texttt{despoina@umd.edu}
+\And
+Joshua Au \\
+\texttt{jau1@umd.edu}
+\AND
+Dileesha Kannangara \\
+\texttt{dileesha@umd.edu}
+\And
+Alexander Medeiros \\
+\texttt{ajmed@umd.edu}
+}
+
 % \setlength\textwidth{16.0cm}
 \date{}
 
@@ -36,15 +59,18 @@
 % Autoregressive language models generate text one token at a time, and every generated token remains permanently visible to the model through the key--value (KV) cache.
 % This design choice has a subtle but important consequence: when a model produces an erroneous intermediate step during chain-of-thought reasoning, the faulty tokens stay in the cache and continue to influence all subsequent generation.
 % Even if the model later ``self-corrects'' at the text level (for instance, by writing ``wait, that was wrong''), the erroneous key and value vectors remain in the cache and are still attended to during every future forward pass.
-Most popular language models today are autoregressive, generating text token by token. Gradually, a “memory” is built, storing the key and value representations (KV caches) of the generated tokens. Within each forward step, this memory is attended-on by the model to inform the generation of the next token. By design, this module acts as an “append-only” memory: what is already written is immutable, and only new pairs can be added to the memory. This also holds even if the model makes mistakes during reasoning; the faulty KV caches generated will also permanently stay in the cache and participate in the context. Sometimes the model will recover at the text level and successfully proceed to the next reasoning step, but the erroneous KV caches can still influence future steps.
+Most popular language models today are autoregressive, generating text token by token. The computation of the next token is based on the previous token representations. These representations include the key ($K$) and value ($V$) vectors which are used repeatedly. To avoid the repeated computation of these and to save space these representations are stored (`cached') and reused later. 
 
-At the same time, erroneous computation is expensive in time, and may be more pronounced in small, less intelligent, language models: context that grows being filled with mistakes may significantly deteriorate performance. In particular, smaller language models have distinct and identifiable collapse-modes (e.g. rambling answers, failures in simple reasoning steps), that may be related with the immutability of the KV-cache memory.
+
+Within each forward step, this cache is attended-on by the model to inform the generation of the next token. By design, this module acts as an 'append-only' memory; what is already written is immutable, and only new pairs can be added to the memory. This also holds even if the model makes mistakes during reasoning; the faulty KV caches generated will also permanently stay in the cache and will be attended to by the current token. Sometimes the model will recover at the text level and successfully proceed to the next reasoning step, but the erroneous KV caches could still influence future decoding steps.
+
+The erroneous computation is expensive, and may be more pronounced in small, less capable, language models; context that grows being filled with mistakes may significantly deteriorate performance. In particular, smaller language models have distinct and identifiable collapse modes (e.g. rambling answers, thinking loops, trivial hallucinations), that may be related with the existing KV-cache memory. We consider that many of these collapse modes to be a result of the propagation of the KV cache.
 
 % This raises a natural question: \textbf{does retaining erroneous KV cache entries actually harm downstream accuracy, or are models robust to their own mistakes?}
-A natural question emerges: \textbf{is retaining KV cache pairs from erroneous reasoning steps harmful for the reasoning steps that follow? How does this affect small language models?}
+A natural question then emerges from this. \textit{Can we effectively manage or manipulate the KV cache, to improve the performance and efficiency of the model?} We will first approach this problem in a preventative and cheap way via steering, hypothesizing that fewer errors will occur in the first place. Complementing this approach, by monitoring generation, we will develop corrective algorithms to directly modify, manipulate and evict unwanted representations, relaxing the `append-only' nature of the KV cache.
 
-We propose a project centered around tackling this question for small language models, that may be commonly run in local commercial machines.
-Related work points towards a positive answer: active research focuses on 
+Our project proposal is centered around tackling this question for small language models, that may be commonly run in local commercial machines.
+Related work points towards a promising direction and we further propose actionable steps to alter the KV memory content, either under the lens of correction, or efficiency. There is a growing body of research on context management for LLMs exploring this issue both at the text-level and at the representation-level (see section \ref{related}). 
 
 
 % If the answer is yes---if stale errors poison future computation---then there is a strong motivation for developing mechanisms that actively manage the model's working memory.
@@ -53,155 +79,384 @@ Related work points towards a positive answer: active research focuses on
 % \newcite{inftythink2026} demonstrate that compressing finished reasoning segments into summaries preserves performance while bounding context length.
 % Meanwhile, \newcite{kvsteering2025} show that KV cache entries can be surgically edited at inference time to steer frozen model behavior.
 
-Our project takes a complementary, empirically-driven approach.
-Rather than proposing a new context management architecture, we focus on \emph{measuring} the causal effect that erroneous KV entries have on downstream generation quality, and then testing whether simple, training-free cache interventions can mitigate those effects.
-We frame this around mathematical reasoning tasks, where (a) errors are frequent and clearly identifiable, (b) ground-truth solutions provide unambiguous correctness signals, and (c) intermediate steps have well-defined logical dependencies.
+% Our project takes a complementary, empirically-driven approach.
+% Rather than proposing a new context management architecture, we focus on \emph{measuring} the causal effect that erroneous KV entries have on downstream generation quality, and then testing whether simple, training-free cache interventions can mitigate those effects.
+% We frame this around mathematical reasoning tasks, where (a) errors are frequent and clearly identifiable, (b) ground-truth solutions provide unambiguous correctness signals, and (c) intermediate steps have well-defined logical dependencies.
 
-Our contributions are as follows:
-\begin{enumerate}
-    \item A controlled experimental framework for injecting, localizing, and removing errors in the KV cache during chain-of-thought reasoning.
-    \item A causal analysis comparing model behavior across clean runs, error-injected runs where the model self-corrects, and error-injected runs where it does not.
-    \item An evaluation of training-free KV cache interventions---masking, removal, and replacement---and their effect on final-answer accuracy and downstream perplexity.
-\end{enumerate}
+% We aim to understand, identify and \textit{quantify} the KV caches of these models, and then utilize our findings to actionably improve reasoning at inference-time. In alignment with related work, we plan to focus our experiments on simple coding and mathematical reasoning tasks, where mistakes can be easily identified and improvements can be measured directly.
 
+We aim to understand \textit{if} and \textit{how} manipulating the KV-cache representations at prefill or decoding time can improve performance in simple math tasks. 
+Specifically, we propose two complementary, lightweight approaches: steering, which alters KV caches at prefill by preventatively strengthening directions associated with correctness and suppressing collapse directions, and probe-based eviction, which entirely removes cache entries associated with wrong reasoning steps during decoding.
+
+
+% We propose a lightweight inference time technique to steer the model activations to improve mathematical reasoning.
+
+Our project goals are outlined below:
+% \begin{enumerate}
+%     \item Identify how retaining and excluding erroneous KV caches across layers affects future generation correctness and conciseness, comparing naive baselines and commonly used KV eviction techniques.
+%     % A controlled experimental framework for in jecting, localizing, and removing errors in the KV cache during chain-of-thought reasoning.
+%     \item Train a probe that can identify erroneous generations at the hidden state level. This probe should be cheap to run at inference time, and ideally preemptive, identifying the start of erroneous generation before it translates into catastrophic diverging generation, acting like a \textit{monitor} of confidence of correctness.
+%     % \item A causal analysis comparing model behavior across clean runs, error-injected runs where the model self-corrects, and error-injected runs where it does not.
+%     % \item An evaluation of training-free KV cache interventions---masking, removal, and replacement---and their effect on final-answer accuracy and downstream perplexity.
+%     % \item Utilize the probe from (2) at test-time to identify when KV cache entries should be evicted and develop a cheap and efficient eviction algorithm for self-correction for small language models.
+%     \item Use KV Cache steering to improve the performance of the models
+% \end{enumerate}
+\begin{itemize}
+    \item Build steering vectors from sparse autoencoder features and inject them into the Value cache during prefill and evaluate model performance.
+    \item Train lightweight probes on hidden states to identify early signs of logical errors. Use these probes to pinpoint the feature directions that are most useful for steering the model toward correct reasoning.
+    \item Use probe confidence scores to selectively evict entries from the KV cache across layers. Test these methods in comparison with standard cache eviction methods and in combination with steering.
+\end{itemize}
+
+Improving the reliability and performance of open-weight small language models will make them more usable locally. Consequently, confidence quantification, error detection and correction is more critical for smaller or less capable models.
 
 \section{Related Work}
+\label{related}
 
-\paragraph{Context management and engineering.}
-The recent survey by~\cite{contextengsurvey2025} categorizes context engineering into three families: context retrieval (RAG-style), context processing (in-model modification), and context management (external orchestration).
-Our work falls squarely into context processing: we modify the model's internal representations during inference rather than rewriting the textual prompt.
-\newcite{contextlm2025} take this idea further by training the language model itself to manage its own context, treating context modification as a learned capability rather than an external intervention.
+Techniques for improving model behavior have moved from expensive training based methods (like finetuning) to efficient inference time techniques involving minimal compute overhead. In this regard, model editing methods such as activation patching and activation steering have shown great promise \cite{turner2024steering,zou2025representation}. 
 
-\paragraph{Reasoning trace compression.}
-Several recent methods reduce the length of reasoning traces to improve efficiency and length generalization.
-PENCIL~\cite{pencil2025} trains transformers from scratch to use special reduction tokens that erase completed sub-computations, achieving polynomial context usage on problems that would otherwise require exponential space.
-InftyThink~\cite{inftythink2026} fine-tunes models to summarize finished reasoning segments, replacing detailed intermediate steps with compressed summaries.
-LightThinker~\cite{lightthinker2025} takes a similar iterative compression approach.
-These methods all modify the \emph{text-level} context; our work instead operates directly on the \emph{KV cache representations}, which lets us intervene without retraining.
+Based on this premise, the Key Value (KV) Cache Steering \cite{belitsky2026kv} work extended the neuronal activation steering to the prefill stage of inference. Modifications in both the key and value caches used in the attention computation directly during prefill have been used. This type of steering has demonstrated that model behavior could be redirected with minimal decoding latency. Activation steering unlike KV Cache steering suffers from decoding latency as some part of the forward pass is repeated for each token generation. This helps achieve efficiency gains over traditional logit editing or activation patching.
 
-\paragraph{KV cache pruning and eviction.}
-A separate line of work focuses on which KV entries to keep during long-context generation.
-Dynamic Context Pruning~\cite{dycp2025} retains only question-relevant key--value pairs, while Think Clearly~\cite{thinkclearly2025} proposes keeping only tokens that contribute to the final answer.
-Token skipping~\cite{tokenskipping2025} accelerates inference by selectively removing tokens from the cache.
-These methods optimize for efficiency; we focus instead on whether \emph{error-specific} pruning improves correctness.
+% Subsequent research has followed on variants of key value cache steering. Specific architectures such as V-Reason \cite{sridhar2025video} and SkipKV \cite{tian2026skipkv} have explored selective attention control. This includes the $V-Cache$ only state manipulation to suppress redundant Chain of Thought (CoT) traces. Thus instead of steering the entire cache, they select specific component of the model to steer and it has shown positive results.
 
-\paragraph{KV cache steering and error correction.}
-\newcite{kvsteering2025} demonstrate that editing KV cache entries in frozen models can steer generation behavior, providing a mechanism for inference-time control without parameter updates.
-Concurrent work on inference-time error correction via KV cache steering~\cite{errorcorrection2025} directly manipulates cache entries to correct factual errors.
-MEMENTO~\cite{memento2025} learns to manage memory over long reasoning horizons.
-Our project draws on these techniques but asks a more foundational question: does removing erroneous cache entries actually help, or are models already robust to the noise?
+
+
+Subsequent research has followed on variants of key value cache steering. Specific architectures such as V-Reason \cite{sridhar2025video} and SkipKV \cite{tian2026skipkv} have explored selective attention control. This includes the $V-Cache$ only state manipulation to suppress redundant Chain of Thought (CoT) traces. Thus instead of steering the entire cache, they select specific component of the model to steer and it has shown positive results.
+
+
+
+
+
+Model interpretability techniques such as probing, logit lens, activation patching, attribution patching have helped analyze and intervene on the internal representations of a model in a fine grained and causal manner. Recent developments such as \cite{bayat2025steering} and \cite{soo2025interpretable} in mechanistic interpretability, specifically Sparse Autoencoders (SAEs) have demonstrated the usage of SAEs and feature guided activation steering.
+
+However, we note that existing KV cache steering paradigms suffer from critical limitations:
+\begin{enumerate}
+    \item \textbf{Undirected Steering:} The standard mean difference steering vector ($\mu_+ - \mu_-$) mixes core logical reasoning with other related concepts. Thus the effect can include aspects such as language, style, syntax, and formatting. This causes steered outputs to optimize for directions which are not relevant and hence this does not improve the true reasoning.
+    % \item \textbf{Latency Overhead:} Dynamic methods like DIRECTER \cite{kang2026enhancing} prevent over steering by introducing a plausibility check. They compute the stepwise comparison with the original model distribution. This in some way defeats the purpose of KV Caching.
+
+    \item \textbf{Latency Overhead:} In methods such as DIRECTER \cite{kang2026enhancing} they include a verifier to check the plausibility which causes oversteering. This introduces a delay which defeats the purpose of KV caching. 
+    
+\end{enumerate}
+
+% These limitations motivate our approach of combining the zero latency efficiency of one shot $KV-Cache$  prefill steering in a directed manner with a focus on interpretability. 
+These limitations motivate our approach.
+
+% \paragraph{Context management and engineering.}
+% The recent survey by~\cite{contextengsurvey2025} categorizes context engineering into three families: context retrieval (RAG-style), context processing (in-model modification), and context management (external orchestration).
+% Our work falls squarely into context processing: we modify the model's internal representations during inference rather than rewriting the textual prompt.
+% \newcite{contextlm2025} take this idea further by training the language model itself to manage its own context, treating context modification as a learned capability rather than an external intervention.
+
+% \paragraph{Reasoning trace compression.}
+% Several recent methods reduce the length of reasoning traces to improve efficiency and length generalization.
+% PENCIL~\cite{pencil2025} trains transformers from scratch to use special reduction tokens that erase completed sub-computations, achieving polynomial context usage on problems that would otherwise require exponential space.
+% InftyThink~\cite{inftythink2026} fine-tunes models to summarize finished reasoning segments, replacing detailed intermediate steps with compressed summaries.
+% LightThinker~\cite{lightthinker2025} takes a similar iterative compression approach.
+% These methods all modify the \emph{text-level} context; our work instead operates directly on the \emph{KV cache representations}, which lets us intervene without retraining.
+
+% \paragraph{KV cache pruning and eviction.}
+% A separate line of work focuses on which KV entries to keep during long-context generation.
+% Dynamic Context Pruning~\cite{dycp2025} retains only question-relevant key--value pairs, while Think Clearly~\cite{thinkclearly2025} proposes keeping only tokens that contribute to the final answer.
+% Token skipping~\cite{tokenskipping2025} accelerates inference by selectively removing tokens from the cache.
+% These methods optimize for efficiency; we focus instead on whether \emph{error-specific} pruning improves correctness.
+
+% \paragraph{KV cache steering and error correction.}
+% \newcite{kvsteering2025} demonstrate that editing KV cache entries in frozen models can steer generation behavior, providing a mechanism for inference-time control without parameter updates.
+% Concurrent work on inference-time error correction via KV cache steering~\cite{errorcorrection2025} directly manipulates cache entries to correct factual errors.
+% MEMENTO~\cite{memento2025} learns to manage memory over long reasoning horizons.
+% Our project draws on these techniques but asks a more foundational question: does removing erroneous cache entries actually help, or are models already robust to the noise?
 
 \section{Our Approach}
 
-We structure our investigation around two research questions, each corresponding to a phase of experiments.
+% We describe our proposed solution here. It is divided into 4 sections; the first section involves cache extraction, the second touches on interpretability of the model internals and the third section focuses on the steering. Finally, we contrast steering with KV-cache eviction techniques and propose a simple algorithm to do the latter and potentially combine both.
+We design a KV-cache steering solution to mitigate common collapse modes of small language models on mathematical tasks. We then aim to contrast and combine steering with dynamic KV-cache eviction techniques.
+\subsection{Extraction Cache}
+We collect the activations for a subset of examples from the math and coding datasets for a set of tasks using frozen open weight models (like \texttt{Qwen2.5-Math-1.5B/7B} for mathematics and \texttt{Qwen2.5-Coder-3B/7B} for code. We will also include small models from the Qwen3, Qwen3.5 series). We extract Key and Value-cache entries for a set of layers (mostly the middle middle) to get $\mathbf{v}_{l, i}, \mathbf{k}_{l,i} \in \mathbb{R}^{d_{\text{kv}}}$.
 
-\subsection{Question 1: Are Past Mistakes Harmful?}
 
-We construct a controlled experimental setup with three conditions:
-\begin{enumerate}
-    \item \textbf{Clean run.} The model generates a correct chain-of-thought solution from scratch.
-    \item \textbf{Error-injected, self-corrected.} We inject an erroneous intermediate step into the generation (either by prompting or by forcing specific tokens), then allow the model to self-correct in text (e.g., ``wait, that step was wrong, let me redo it'').
-    \item \textbf{Error-injected, uncorrected.} The same injection, but the model continues without textual self-correction.
-\end{enumerate}
 
-For each condition, we run generation both with the original KV cache intact and with the erroneous entries masked or removed. This gives us a $3 \times 2$ experimental grid:
+\subsection{Steering}
 
-\begin{table}[h]
-\centering
-\small
-\begin{tabular}{@{}l c c c@{}}
-\toprule
-\textbf{Cache} & \textbf{Clean} & \textbf{Self-Corrected} & \textbf{Uncorrected} \\
-\midrule
-Original KV & baseline & \multicolumn{2}{c}{error conditions} \\
-Pruned KV & control & \multicolumn{2}{c}{intervention conditions} \\
-Random KV removal & control & \multicolumn{2}{c}{noise controls} \\
-\bottomrule
-\end{tabular}
-\caption{Experimental grid. Each cell measures final-answer accuracy, downstream perplexity, and attention weight distribution over erroneous vs.\ correct cache entries.}
-\label{tab:grid}
-\end{table}
+We compare three distinct steering methods to isolate the feature directions encoding mathematical concepts and to suppress other noise.
 
-The random-removal condition is critical: if removing \emph{any} span of tokens helps equally well, then the benefit is due to shorter context rather than error-specific cleanup.
+\subsubsection{Standard Steering}
+As a baseline, we consider a generic mean-difference steering. 
+% This standard steering computes the global shift between the average activation states of correct reasoning steps ($\mathcal{D}^+$) and corrupted/erroneous steps ($\mathcal{D}^-$):
+\begin{equation}
+    w_l^{\text{mean}} = \mathbb{E}_{\mathbf{v}^+ \sim \mathcal{D}^+}\left[\mathbf{v}_l^+\right] - \mathbb{E}_{\mathbf{v}^- \sim \mathcal{D}^-}\left[\mathbf{v}_l^-\right]
+\end{equation}
+% The resulting vector $w_l^{\text{mean}}$ can mixup semantic reasoning with structural noise. 
 
-We measure:
-\begin{itemize}
-    \item \textbf{Final-answer accuracy} on the math problem.
-    \item \textbf{Downstream perplexity} of tokens generated after the error region.
-    \item \textbf{Attention analysis}: do later tokens still attend to the erroneous entries even after textual self-correction?
-\end{itemize}
 
-\subsection{Question 2: Can Training-Free Interventions Help?}
+We want to steer in the directions which are most relevant to improvement in the performance. The structural noise here refers to aspects such as style, language, punctuation, and template formatting. This would make reduce the overall efficacy of the steering..
 
-If Question~1 reveals that errors are indeed harmful, we evaluate three training-free KV cache interventions:
-\begin{enumerate}
-    \item \textbf{Hard removal.} Physically delete the KV entries corresponding to the erroneous span, analogous to ``ripping out a page from a sketchbook.''
-    \item \textbf{Attention masking.} Zero out attention weights to the erroneous entries without removing them, preserving positional information.
-    \item \textbf{Summary replacement.} Replace the erroneous KV entries with entries derived from a short textual summary of the error (e.g., ``the previous attempt at step 3 was wrong''), inspired by the sketchbook metaphor from our brainstorming discussions.
-\end{enumerate}
+\subsubsection{Contrastive Principal Component Analysis (cPCA)}
+In order to distinguish the variance that is specific to mathematical reasoning. We want to subtract out the variation due to background text, we use Contrastive PCA for this. 
+% Let $C^+$ be the covariance matrix of the $V$-cache activations derived from the correct step traces ($\mathcal{D}^+$), and let $C^-$ be the covariance matrix of the background syntax and incorrect traces ($\mathcal{D}^-$); 
 
-We compare these interventions against the clean-run baseline and against each other, measuring both accuracy recovery and computational cost.
+We then find the direction $w_l^{\text{cPCA}}$ which maximizes the contrastive variance ratio:
+\begin{equation}
+    w_l^{\text{cPCA}} = \arg\max_w \frac{w^\top C^+ w}{w^\top C^- w + \gamma \|w\|_2^2}
+\end{equation}
+where $\gamma > 0$ is a regularization hyperparameter. 
 
-\paragraph{What baselines will we use?}
-Our primary baselines are: (1) standard greedy decoding with no intervention (the default behavior), (2) majority-vote self-consistency, where we sample multiple completions and take the majority answer, and (3) the ``just add `wait' '' baseline, where we append a pause token to encourage the model to reconsider without any cache manipulation.
-These baselines are trivial to implement and represent the simplest possible approaches to improving reasoning accuracy.
+% We solve the general steering equation ($C^+ w = \lambda (C^- + \gamma I) w$). This will give us the vector representing the mathematical concepts which will be used for steering.
 
-\paragraph{Justification of compute.}
-We will work with small open-weight models in the 1--7B parameter range (e.g., Qwen2.5-Coder-7B, Llama-3-8B) that fit on free-tier Colab or Kaggle GPUs.
-Our experiments do not require any fine-tuning or training: all interventions are inference-time cache manipulations.
-The most expensive operation is the prefill pass for each problem, which is well within the memory budget of a single A100 or T4 GPU.
-Several group members also have access to Apple Silicon machines with MPS support for local prototyping, as demonstrated in our initial KV cache pruning experiments.
+\subsubsection{SAE Guided Composite Feature Steering}
+To disentangle the feature rpresentations we utilize SAEs trained on them.
+We train layer-wise SAEs on the extracted $K-Cache$ and $V-Cache$ activation vectors $\mathbf{v}_l \in \mathbb{R}^{d_{\text{kv}}}$. The SAE maps activations into an overcomplete, monosemantic feature space of dimension $d_{\text{sae}}$ ($d_{\text{sae}} \gg d_{\text{kv}}$):
+\begin{equation}
+    \mathbf{f} = \text{ReLU}(W_{\text{enc}} \mathbf{v}_l + \mathbf{b}_{\text{enc}})
+\end{equation}
+\begin{equation}
+    \hat{\mathbf{v}}_l = W_{\text{dec}} \mathbf{f} + \mathbf{b}_{\text{dec}}
+\end{equation}
+where $W_{\text{dec}} \in \mathbb{R}^{d_{\text{kv}} \times d_{\text{sae}}}$ represents the decoder dictionary matrix whose columns $W_{\text{dec}}[:, j]$ define specific monosemantic feature directions in $V$-cache space.
+
+% The SAE is trained with the standard loss function minimizing reconstruction error while enforcing an $L_1$ sparsity penalty on feature activations $\mathbf{f}$:
+% \begin{equation}
+%     \mathcal{L}_{\text{SAE}} = \|\mathbf{v}_l - \hat{\mathbf{v}}_l\|_2^2 + \lambda \|\mathbf{f}\|_1
+% \end{equation}
+
+ We compute featurewise score for the features in the SAE output (dictionary), i.e. $ \forall j \in \{1, \dots, d_{\text{sae}}\}$:
+\begin{equation}
+    \text{RScore}_j = \mathbb{E}_{\mathbf{v}^+ \sim \mathcal{D}^+}\left[f_j(\mathbf{v}^+)\right] - \mathbb{E}_{\mathbf{v}^- \sim \mathcal{D}^-}\left[f_j(\mathbf{v}^-)\right]
+\end{equation}
+where $f_j(\mathbf{v})$ denotes the activation magnitude of feature $j$ under encoder $W_{\text{enc}}$. Features that activate indiscriminately across both correct and flawed passes produce a very low score $\text{RScore}_j \approx 0$ and are filtered.
+
+% We do not steer via a single decoder column which causes it to not capture the full information in the activation difference. 
+
+We construct a sparse composite steering vector $w_l^{\text{SAE}}$ as follows:
+\begin{equation}
+    w_l^{\text{SAE}} = \sum_{m=1}^k \text{RScore}_{j_m} \cdot W_{\text{dec}}[:, j_m]
+\end{equation}
+where $j_m$ represents the index of the $m$-th ranked feature. The weight $W_{\text{dec}}[:, j_m] \in \mathbb{R}^{d_{\text{kv}}}$ is its corresponding normalized column.
+
+\subsection{KV Cache Eviction}
+
+% In complement with KV Cache steering, we plan to work on developing a simple probe-based KV-cache eviction algorithm to improve reasoning performance. The probe will be built closely following \newcite{zhang2025reasoning}. 
+
+% Dynamic Context Pruning~\cite{dycp2025} retains only question-relevant key--value pairs, while Think Clearly~\cite{thinkclearly2025} proposes keeping only tokens that contribute to the final answer. Token skipping~\cite{tokenskipping2025} accelerates inference by selectively removing tokens from the cache. These methods optimize for efficiency; we focus instead on whether \emph{error-specific} pruning improves correctness.
+In complement with KV-cache steering, we further consider a natural question, \textit{Can we evict selected KV Caches completely?}. Based on the work \newcite{zhang2025reasoning} on early stoppage with probing, we consider if we can use probing for selection and thereby eviction of KV Caches.
+The probe will score the KV Caches on their utility for the future generations. It can serve as a heuristic criterion to decide which KV cache entries can be evicted.
+
+This technique reduces the influence of wrong representations in the KV caches for future generation steps. Meanwhile, steering promotes correct directions and removes collapse directions.
+
+We want to go a step further and combine the two methods by using the the insights from steering. A straightforward way to do this is to evict the KV entries that do not have a strong projection on the (correct) mathematical feature dimensions or directions.
+
+Finally, we will evaluate probe-based eviction alone as well as in combination with steering, aiming to investigate whether the two interventions can provide even more efficiency or performance gains.
+
+
+
+% \section{Our Approach}
+
+% We structure our investigation around two research questions, each corresponding to a phase of experiments.
+% We structure our experimentation around two axes, which can be explored in parallel and will ultimately be joined to form an efficient error detection and correction test-time algorithm for small language models.
+
+% \subsection{Are past mistakes harmful?}
+
+% We hypothesize that retaining erroneous KV caches in the context causes future generation to deteriorate and co-occurs with thinking loops, rambling, and artificially long answers. We want to quantify this effect, and ultimately test if the post-hoc eviction of KV caches alleviates some of these problems.
+
+% \subsubsection*{Oracle error eviction.} 
+% We evaluate SLMs (small language models) on GSM8K and MATH-500, and locate the incorrect reasoning steps, estimating where in the sequence they start (with the help of a more powerful API llm-as-judge model). After an erroneous generation chunk is located, we evict its KV caches and proceed with the rest of the answer generation.
+
+% We compare the following approaches: 
+% \begin{enumerate}
+%     \item Do nothing. Utilization of the original KV caches.
+%     \item Simple eviction. The KV caches corresponding to the erroneous reasoning steps get evicted.
+%     \item Eviction with reconsideration. The KV caches get evicted, and a helper cue is injected in the answer (e.g., "Wait, this is not right").
+%     \item Reconsideration without eviction. This experiment differentiates the effect of reconsideration alone from the effect of eviction with reconsideration, in case (3) performs better than (2).
+%     \item Attention-based KV-cache masking. A fixed budget $K$ of in-memory KV caches is set (similar to the number of retained KV caches in the baselines abobe) and only the top-$K$ most attended value vectors participate in the hidden state computation.
+%     \item Random eviction. KV caches from anywhere in the answer get evicted.
+
+% \end{enumerate}
+
+% For each of these, we measure the final accuracy, the answer flip rate conditioned on the types of mistakes (hallucinations, thinking loops, repetitions) and other characteristics indicative of answer quality, like answer length. If erroneous KV caches hurt future generation, we hypothesize that oracle eviction (2, 3) should not perform worse than the other baselines.
+
+% \subsection{Building an Eviction Probe}
+% Following a similar approach with \newcite{zhang2025reasoning}, we plan to train lightweight classifiers with the goal of predicting how erroneous a reasoning step is. We use scores obtained from the LLM-as-judge labelings of the reasoning steps from the previous experiment.  We first experiment with 1 or 2-layer MLPs.
+
+% The probe is evaluated on the same mathematical tasks on precision, recall, and total accuracy. We plan to experiment on the layers that are going to participate to the probe's input. Training a simple probe with accuracy above chance and diverse input from diverse layers and distinct attention heads also allows us to localize the classification decision's driving signal. 
+
+% \subsubsection*{Probe-guided eviction.}
+
+% Our ultimate goal is to then utilize this probe as a classifier for erroneous KV-cache eviction during inference.
+
+% We segment the generated reasoning into distinct steps (could be as simple as period-delimited) and read the classifier output at the end of each step. If the predicted error probability exceeds some threshold $\tau$, we perform KV cache eviction of the erroneous span and then resume generation. Depending on the results of oracle error eviction, we may inject a reconsideration hint after the eviction.
+
+% We compare this eviction strategy against the oracle eviction. The choice of $\tau$ may determine the precision and recall values for the resulting classification. We aim to analyze this trade-off and how it affects answer quality. We also aim to reproduce the probe proposed by \newcite{zhang2025reasoning} and evaluate whether it transfers without task-specific retraining for our application.
+
+
+% \subsection{KV Cache steering}
+% % \subsubsection{Eviction Localized.}
+
+% % For a math task $M$ and an SLM (small language model) $A$:
+% % \begin{enumerate}
+% %     \item \textbf{Data collection (clean run).} We evaluate $A$ on a subset of $M$ and collect its reasoning traces and hidden states. We use standard evaluation harnesses to identify the correct answers and separate them.
+% %     \item \textbf{Error injection with correction.} We inject erroneous tokens with recovery (e.g. ``1 + 1 = 3. 3 * 2 = 7. Wait, this is wrong. Actually, 1 + 1 = 2. 2 * 2 = 4.'') on the model's answer, and perform the forward pass again, using the answer until the end of the injected tokens as prefill. We measure the answers where accuracy flips from correct to wrong. We experiment with various erroneous injections: they could be short (or longer) thinking loops, token repetitions, or hallucinations.
+% %     \item \textbf{Error injection without correction.} We perform the same injection, but without recovery, and let the model answer freely.
+% % \end{enumerate}
+
+% % We then apply three simple KV-cache eviction strategies:
+% % \begin{enumerate}
+% %     \item Do nothing.
+% %     \item Remove the KV caches that correspond to the error before proceeding to the generation of the final answer.
+% %     \item Randomly remove KV caches of a number equal to that of (2).
+
+% % \end{enumerate}
+
+
+% % A clean run has no error to remove, so in that column, item 2 deletes the span at the position where the error would have been injected.
+% % This gives a $3 \times 3$ grid (Table~\ref{tab:grid}).
+% % In Question~1 we only use hard removal. Question~2 compares it with masking and replacement.
+
+% % \begin{table}[h]
+% % \centering
+% % \small
+% % \begin{tabular}{@{}l c c c@{}}
+% % \toprule
+% % \textbf{Cache} & \textbf{Clean} & \textbf{Self-corr.} & \textbf{Uncorr.} \\
+% % \midrule
+% % Original      & baseline           & lingering harm & total harm \\
+% % Error removed & position ctrl.& recovery       & recovery   \\
+% % Random removed & length ctrl.      & length ctrl.   & length ctrl. \\
+% % \bottomrule
+% % \end{tabular}
+% % \caption{Experimental grid (3 run types $\times$ 3 cache treatments). For each cell we measure final-answer accuracy, perplexity after the error region, and the attention that later tokens give to the error span compared with the rest of the cache. $^\dagger$Clean runs have no error, so we remove the span at the matching position.}
+% % \label{tab:grid}
+% % \end{table}
+
+% % These are the comparisons we care about most:
+% % \begin{itemize}
+% %     \item \textbf{Original row, Clean vs.\ Self-corrected:} does an error still hurt after the model has corrected it in text? A gap here would mean the mistake keeps influencing later steps through the cache.
+% %     \item \textbf{Error removed vs.\ Original:} how much accuracy do we recover by removing the error's KV entries?
+% %     \item \textbf{Error removed vs.\ Random removed:} if removing a random span helps just as much, the benefit comes from a shorter context, not from removing the error. This control is critical.
+% %     \item \textbf{Clean column:} a sanity check that removing a span of the same length does not, by itself, hurt a correct solution.
+% % \end{itemize}
+
+% % We measure:
+% % \begin{itemize}
+% %     \item \textbf{Final-answer accuracy} on the math problem.
+% %     \item \textbf{Downstream perplexity} of tokens generated after the error region.
+% %     \item \textbf{Attention analysis}: do later tokens still attend to the erroneous entries even after textual self-correction?
+% % \end{itemize}
+
+% % \subsection{Question 2: Can Training-Free Interventions Help?}
+
+% % If Question~1 reveals that errors are indeed harmful, we evaluate three training-free KV cache interventions:
+% % \begin{enumerate}
+% %     \item \textbf{Hard removal.} Physically delete the KV entries corresponding to the erroneous span, analogous to ``ripping out a page from a sketchbook.''
+% %     \item \textbf{Attention masking.} Zero out attention weights to the erroneous entries without removing them, preserving positional information.
+% %     \item \textbf{Summary replacement.} Replace the erroneous KV entries with entries derived from a short textual summary of the error (e.g., ``the previous attempt at step 3 was wrong''), inspired by the sketchbook metaphor from our brainstorming discussions.
+% % \end{enumerate}
+
+% % We compare these interventions against the clean-run baseline and against each other, measuring both accuracy recovery and computational cost.
+
+% % \paragraph{What baselines will we use?}
+% % Our primary baselines are: (1) standard greedy decoding with no intervention (the default behavior), (2) majority-vote self-consistency, where we sample multiple completions and take the majority answer, and (3) the ``just add `wait' '' baseline, where we append a pause token to encourage the model to reconsider without any cache manipulation.
+% % These baselines are trivial to implement and represent the simplest possible approaches to improving reasoning accuracy.
+
+% \paragraph{Justification of compute.}
+% We will work with small open-weight models in the 1--7B parameter range (e.g., Qwen2.5-Coder-7B, Llama-3-8B) that fit on free-tier Colab or Kaggle GPUs.
+% Our experiments do not require any fine-tuning or training: all interventions are inference-time cache manipulations.
+% The most expensive operation is the prefill pass for each problem, which is well within the memory budget of a single A100 or T4 GPU.
+% Several group members also have access to Apple Silicon machines with MPS support for local prototyping, as demonstrated in our initial KV cache pruning experiments.
 
 \subsection{Schedule}
 
-We have roughly ten weeks between the proposal deadline (Oct.~9) and the final report (Dec.~18).
-The plan below works around course deadlines (Exam~1 on Oct.~19, HW~1 on Oct.~30, HW~2 on Dec.~2, Exam~2 on Dec.~9) and university breaks.
-The heaviest engineering is scheduled for weeks with no other coursework due, and Thanksgiving recess is kept as buffer.
-We plan to work on all milestones together.
+In the ten weeks between the proposal submission and the final report, we plan to split our work as follows:
 
 \begin{enumerate}
-    \item \textbf{Oct.~10--18: Data and infrastructure.} Load GSM8K and the MATH subsets, and choose the models. Extend our \texttt{example-pruning.py} prototype into reusable KV cache extraction and manipulation utilities. Fall Break (Oct.~12--13) gives us extra time for this setup work.
-    \item \textbf{Oct.~19--Nov.~1: Error injection and pilot (lighter load).} With Exam~1 and HW~1 in this window, we will do smaller tasks: build the three error injection methods, measure clean-run accuracy, and run the full pipeline end to end on a small GSM8K pilot set.
-    \item \textbf{Nov.~2--15: Question 1 experiments.} Run the experimental grid (Table~\ref{tab:grid}) on at least two model families. Collect accuracy, perplexity, and attention measurements, and test whether removing erroneous entries differs significantly from removing random ones. \emph{Checkpoint (Nov.~15):} decide from the Question~1 results how to scope Question~2.
-    \item \textbf{Nov.~16--24: Question 2 interventions.} Build hard removal, attention masking, and summary replacement. Compare them against the greedy, self-consistency, and ``wait'' baselines on the same problem sets.
-    \item \textbf{Nov.~25--29: Thanksgiving buffer.} Catch up on any experiments that are behind and run long batch jobs. No new work is planned for these days.
-    \item \textbf{Nov.~30--Dec.~6: Analysis and error diagnosis.} Study the failure cases and identify which error types do the most harm and which interventions work best. All experiments are frozen by Dec.~6.
-    \item \textbf{Dec.~7--18: Final report.} Write the report and make the figures and tables. We aim to finish a full draft by the Reading Day (Dec.~12), leaving finals week for revisions, and submit by Dec.~18.
+    \item \textbf{Data prepartion and experimental setup (2-3 weeks)} For the data-focused work, we preprocess the datasets, check if sampling is needed, and finalize the models we are going to use. Next, we generate the positive and negative steering pairs and build the erroneous reasoning traces. In parallel, we evaluate the models out of the box on the chosen datasets and tasks to establish their baseline performance. Alexander and Joshua lead this effort.
+    \item \textbf{Collect relevant data and artifacts (2 weeks)} We will collect the KV caches for correct/incorrect, positive/negative samples from the data we prepare. We will then perform the standard activation steering, and note the performance improvements/deterioration. At this time, we will also compute cPCA and train SAEs on the extracted KV caches. Amey, Despoina and Dileesha will mainly work on this part.
+    \item \textbf{Implement our method (3 weeks)} We will implement the cPCA and SAE based activation steering and conduct detailed experimental runs for the proposed approach on steering (1-2 weeks). Amey, Despoina and Dileesha will continue working on this. Alexander and Joshua will start working on the eviction method. In these 3 weeks, we will have time to update our methodology to achieve better performance.
+    \item \textbf{Ablations (1 week)} We will conduct additional experiments, ablations and work on cache eviction strategies (if time permits). Alexander and Joshua will be leading this.
+    \item \textbf{Report (1 week)} Finally, we will analyse and critique the results and write the final report. Everyone will be involved in this effort.
 \end{enumerate}
 
 \section{Data}
+When choosing datasets, we need to make sure that they contain the reasoning steps as well as the answer since that is what we are focusing on. The datasets we will most likely use are PRM800K, LiveCodeBench, CodeFeedback, GSM8K, and MATH.
 
-We will use publicly available mathematical reasoning benchmarks:
+We use PRM800K, LiveCodeBench, and CodeFeedback for our activation extraction datasets. Regarding the LiveCodeBench and CodeFeedback datasets, we will investigate how we can locate correct and incorrect reasoning examples to incorporate them in our analysis.
 
-\begin{itemize}
-    \item \textbf{GSM8K}~(grade school math): 8,500 problems with step-by-step solutions. We will use the test split (1,319 problems) for evaluation and a subset of the training split for developing our error injection pipeline.
-    \item \textbf{MATH} (competition-level): We will select subsets at difficulty levels 1--3 to ensure our small models can solve a meaningful fraction of problems cleanly, providing a sufficient number of ``clean run'' baselines.
-\end{itemize}
+\subsubsection*{Corruption on synthetic data}
+To obtain more examples that include wrong reasoning steps, we will inject synthetic mistakes. For mathematical tasks, we plan to use a number of common strategies for this: (1) cause arithmetic violations by altering the final result of a reasoning calculation, (2) cause constraint violations by adding a new reasoning step that violates a mathematical boundary condition, and (3) use the same reasoning step twice. 
 
-No manual annotation is required.
-Error injection is performed programmatically by (a) corrupting numeric values in intermediate steps, (b) forcing the model to generate a known-wrong token at a specific position, or (c) prompting the model with a deliberately flawed partial solution.
-All datasets are freely available and commonly used in the reasoning evaluation literature.
 
+\subsubsection*{Evaluation}
+
+To evaluate our method, we plan on using the GSM8K and MATH datasets. GSM8K contains more low level math problems while MATH contains more difficult ones. Together, these can tell us if our model can meaningfully solve a large portion of problems cleanly and with improvement.
 
 \section{Tools}
+For all the experiments we use frozen, pre-trained models and require no model training. Our technique is a purely inference time technique.
 
-We plan to use the following libraries:
+We plan to train train probes and SAEs; they will be small, so we expect them to comfortably fit on free tier Colab GPUs. 
 
-\begin{itemize}
-    \item \textbf{Hugging Face Transformers}: Model loading, tokenization, and inference. We rely on the \texttt{DynamicCache} API for direct KV cache manipulation, as demonstrated in our prototype code.
-    \item \textbf{PyTorch}: Tensor operations for KV cache slicing, masking, and replacement. Forward hooks for attention weight extraction.
-    \item \textbf{BauKit / TransformerLens} (if needed): Higher-level tools for activation inspection and intervention, particularly for attention analysis.
-    \item \textbf{Weights \& Biases or TensorBoard}: Experiment tracking and metric logging across the experimental grid.
-\end{itemize}
+The implementation backbone for oue method will consist of PyTorch, Hugging Face Transformers libraries. We may also use the \textit{TransformerLens} library to interpret the internal model representations.
 
-The KV cache manipulation utilities (pruning, masking, summary injection) will be implemented from scratch, building on our existing prototype.
-Model loading, tokenization, and standard inference will use off-the-shelf Hugging Face APIs.
-We do not plan to train any models; all experiments are inference-time interventions on frozen, pre-trained weights.
 
+% \section{Data}
+
+% We will use publicly available math and code reasoning datasets to evaluate our proposed method.
+
+% \subsection{Activation Extraction Datasets}
+% For mathematical tasks: we use Phase 1 step annotations from the PRM800K process supervised dataset. We sample 5000 correct step transitions ($y = +1$) and 5000 transitions containing the first error ($y = -1$) to study how mathematical reasoning is represented in the $V$-cache. For coding tasks we use execution traces from LiveCodeBench and CodeFeedback.These can be used to  distinguish Python solutions that pass boundary and edgecase unit tests ($y = +1$) from those that fail them ($y = -1$).
+
+
+% \subsection{Synthetic Data Corruption}
+
+% We need to generate corrupted data to decide what cache and where to intervene.To that end,we aim to generate negative samples ($p^-$) using the below techniques. Both programmatic and manual annotations will be used for this data corruption.
+% \begin{itemize}
+%      \item \textbf{Arithmetic Violations:} Change the numerical result of one reasoning calculation ($7 \times 6 = 42 \rightarrow 7 \times 6 = 40$).
+%     \item \textbf{Constraint Violations:} Introduce a reasoning step that violates boundary conditions (e.g., if original statement \textit{``assume $x > 0$''} introduce a step where \textit{`` $x < 0$''}).
+%     \item \textbf{Same step Repetition:} Repeat one correct intermediate reasoning step without changing the answer.
+
+ 
+    
+    
+%     % \item \textbf{Distractors:} Inverting operators, altering array indexing bounds, injecting incorrect arithmetic while preserving surrounding syntactic structure.
+%     % \item \textbf{Repetition/Loop:} Injecting phrase loops in the intermediate steps such as \textit{``Wait... this seems incorrect...let me think again...''}.
+%     % \item \textbf{Constraint Erasure:} Removing explicit boundary conditions (e.g., deleting \textit{``assuming $x > 0$''}), dropping important steps.
+
+% \end{itemize}
+
+% \subsection{Target Evaluation Benchmarks}
+% % We evaluate mathematical reasoning on MATH-500 and ProcessBench, measuring problem-solving accuracy and step-level error detection. For coding, we use HumanEval+ and LiveCodeBench to measure functional correctness under unit tests. To assess whether our approach can reduce unnecessary output without sacrificing correctness we will define metrics which measure task success relative to the number of tokens generated.
+
+% We mainly plan to use the below dataset for evaluation of our models.
+% \begin{itemize}
+%     \item \textbf{GSM8K} \cite{cobbe2021trainingverifierssolvemath}: Contains over 8500 grade school mathematics problems with step by step solutions. We will use the test split (1319 problems) for evaluation and a subset of the training split for developing our steering vector.
+%     \item \textbf{MATH} \cite{hendrycks2021measuring}: We will select subsets with various difficulty levels. Then use them to ensure our small models can solve a meaningful fraction of problems cleanly.
+% \end{itemize}
+
+% % No manual annotation is required.
+% %Error injection is performed programmatically by (a) corrupting numeric values in intermediate steps, (b) forcing the model to generate a known-wrong token at a specific position, or (c) prompting the model with a deliberately flawed partial solution.
+% % All datasets are freely available and commonly used in the reasoning evaluation literature.
+
+% \section{Tools}
+
+% % All experiments use frozen, pre trained models and require no model training. The workflow involves only inferencing from large models. We would train small probes or SAEs. We plan to work with free tier Colab/Kaggle GPUs for most part.[NVIDIA T4 (16GB RAM)]
+
+% We will use pretrained LLMs that does not need training. We plan to use inferencing from those models and train small probes or SAEs. As per the GPUs our hope is to use free tier Colab/Kaggle GPUs[NVIDIA T4 (16GB RAM)].
+
+
+
+
+% Our implementation will be carried out using tools such as PyTorch, Hugging Face Transformers libraries. TransformerLens is also an additional library we plan to use for model interpretability. 
+
+% % We plan to use the following libraries and tools:
+
+% % \begin{itemize}
+% %     \item HuggingFace Transformers
+% %     Model loading, tokenization, and inference. We rely on the \texttt{DynamicCache} API for direct KV cache manipulation, as demonstrated in our prototype code.
+% %     \item PyTorch
+% %     Tensor operations for KV cache slicing, masking, and replacement. Forward hooks for attention weight extraction.
+% %     \item BauKit / TransformerLens
+% %     (if needed): Higher-level tools for activation inspection and intervention, particularly for attention analysis.
+% %     \item Weights \& Biases or TensorBoard
+% %     : Experiment tracking and metric logging across the experimental grid.
+% % \end{itemize}
 
 \bibliographystyle{apalike}
 \footnotesize
 \bibliography{yourbib}
-
 
 \end{document}
