@@ -1,0 +1,117 @@
+setting,id,tag,note
+baseline,gsm8k-test-976,misread_number,'4 fewer' copied as '6 fewer'; then counts 0 Saturday pies
+baseline,gsm8k-test-733,misinterpretation,"splits among 3 siblings, leaves Greg out"
+baseline,gsm8k-test-577,misinterpretation,treats two-day totals as per-day amounts; also 120 copied as 110
+baseline,gsm8k-test-513,misread_number,25% copied as 5%
+baseline,gsm8k-test-300,misread_number,23 and 16 copied as 3 and 6
+baseline,gsm8k-test-635,misread_number,10 classes copied as 100
+baseline,gsm8k-test-966,reasoning,"mixes up which brownies were made, given, and eaten"
+baseline,gsm8k-test-1146,reasoning,computes loss as investment minus profit on sold rocks
+baseline,gsm8k-test-206,misread_number,25 km copied as 5 km
+baseline,gsm8k-test-1251,misinterpretation,adds an extra side at the first side's time
+baseline,gsm8k-test-1311,degenerate,garbage characters from the first sentence to the token cap
+baseline,gsm8k-test-418,misread_number,1/4 copied as 1/6
+baseline,gsm8k-test-1131,misread_number,$1.2 copied as $12.20
+baseline,gsm8k-test-2,misinterpretation,adds 150% of purchase price on top of purchase plus repairs
+baseline,gsm8k-test-1010,misread_number,'4 more' copied as '2 more'
+baseline,gsm8k-test-666,misinterpretation,"treats misspelled name as a fourth person, leaves a variable; also 120 copied as 110"
+baseline,gsm8k-test-128,misread_number,$15 copied as $1.50; then repeats itself on a negative price
+baseline,gsm8k-test-454,gold_questionable,240 follows from the question as worded; gold says 150
+baseline,gsm8k-test-186,reasoning,ignores hamster and rabbit straw; also 160 copied as 162
+baseline,gsm8k-test-255,gold_questionable,question says both ten and twenty stalls; model used twenty
+baseline,gsm8k-test-681,misread_number,12 copied as 11
+baseline,gsm8k-test-589,misread_number,1.25 copied as 1.5; Cheerios renamed Yogurt
+baseline,gsm8k-test-187,misinterpretation,compounds the interest monthly; gold uses simple interest
+baseline,gsm8k-test-649,misinterpretation,does not add the initial 2000 likes
+baseline,gsm8k-test-1254,misread_number,12 minutes copied as 16
+baseline,gsm8k-test-266,reasoning,"adds fees to the selling price as if a cost, then subtracts the loan"
+baseline,gsm8k-test-1107,misread_number,240 copied as 230
+baseline,gsm8k-test-801,misread_number,2 trees per teacher copied as 5
+baseline,gsm8k-test-1207,misread_number,46 copied as 66; tuna replaced by invented words
+baseline,gsm8k-test-1187,misread_number,'every 15 minutes' copied as 'every 5 minutes'
+baseline,gsm8k-test-563,reasoning,one candle per son and no pack bought; also 12 copied as 11
+baseline,gsm8k-test-1008,misread_number,45 mph copied as 25 mph
+baseline,gsm8k-test-1313,misread_number,25% copied as 5%
+baseline,gsm8k-test-664,misread_number,2-hour sessions copied as 1.5 hours
+baseline,gsm8k-test-1202,reasoning,never subtracts the stolen palette
+baseline,gsm8k-test-389,misinterpretation,prices a ride at one $2 ticket and compares the wrong way round
+baseline,gsm8k-test-497,misread_number,14 days copied as 11; afternoon price treated as missing
+baseline,gsm8k-test-349,misread_number,$25 copied as $5
+baseline,gsm8k-test-1298,misread_number,32 quarters copied as 33
+baseline,gsm8k-test-1094,degenerate,"reaches 25% with muddled counts, then emits a run of 6s to the token cap"
+baseline,gsm8k-test-1233,misread_number,25% copied as 5%
+baseline,gsm8k-test-54,misread_number,12 copied as 11; cat's name changed
+baseline,gsm8k-test-386,misread_number,94 and 74 copied as 96 and 77
+baseline,gsm8k-test-74,misread_number,$2.74 copied as $3.74 and 12 pots as 1 pot
+baseline,gsm8k-test-398,misread_number,'minus 12' copied as 'minus 1'; also leaves out the spiders
+baseline,gsm8k-test-431,misread_number,"$2 ball price dropped, $16 copied as $6, $2 as $1"
+baseline,gsm8k-test-1114,misread_number,$19 copied as $9
+baseline,gsm8k-test-143,misinterpretation,taxes eggs as a nonfood item
+baseline,gsm8k-test-452,misread_number,2 hours copied as 1 hour
+baseline,gsm8k-test-147,reasoning,loses track of which bees are still out
+baseline,gsm8k-test-616,misinterpretation,doubles in week one and adds instead of doubling in week two
+baseline,gsm8k-test-369,misread_number,1/4 copied as 1/6
+baseline,gsm8k-test-963,misread_number,'4 times' copied as '6 times'
+baseline,gsm8k-test-1166,reasoning,8-year-old yield taken as 200 rather than 200 less than the 10-year-old
+baseline,gsm8k-test-324,misread_number,2 old records copied as 5
+baseline,gsm8k-test-331,misinterpretation,"answers the hourly difference, not the yearly amount"
+baseline,gsm8k-test-1084,reasoning,"finds 20, then subtracts everything again and answers 0"
+baseline,gsm8k-test-358,misread_number,25 cents copied as 5 cents
+baseline,gsm8k-test-965,misread_number,22 mph copied as 20 mph
+baseline,gsm8k-test-795,misread_number,25% copied as 5%
+baseline,gsm8k-test-25,misread_number,4 apples copied as 6
+baseline,gsm8k-test-937,misread_number,15 goats copied as 5
+baseline,gsm8k-test-687,misinterpretation,"counts one twin and one triplet, not two and three"
+baseline,gsm8k-test-276,misread_number,1/2 copied as 1/1
+baseline,gsm8k-test-491,misread_number,64 eggs copied as 66
+oldest-b64,gsm8k-test-861,lost_earlier_result,"computed Amber = 6 twice, then subtracts 2; restarts mid-solution"
+oldest-b64,gsm8k-test-1047,lost_earlier_result,"defines first set as x+4, then puts only 4 in the equation"
+oldest-b64,gsm8k-test-995,reasoning,final line is 30 + 18 - 18
+oldest-b64,gsm8k-test-1033,lost_earlier_result,"had 45 and 9, then uses 15 and 3; restarts steps"
+oldest-b64,gsm8k-test-1266,degenerate,drifts into invented collies and crates after restarting; German Shepherd total was right
+oldest-b64,gsm8k-test-1232,misread_number,"1/4 copied as 1/6, then guesses 1/5"
+oldest-b64,gsm8k-test-151,lost_earlier_result,"tricycles computed as 2.25, summed as 0.75; restarts"
+oldest-b64,gsm8k-test-676,lost_earlier_result,"recomputes the same two steps in a cycle, never subtracts Frances's share"
+oldest-b64,gsm8k-test-724,lost_earlier_result,"computed 24 slices, summed as 20"
+oldest-b64,gsm8k-test-889,lost_earlier_result,"computed 40 daisy petals, subtracts from 100; restarts"
+oldest-b64,gsm8k-test-647,lost_earlier_result,"computed clay = 4 hours three times, sums 6 + 8"
+oldest-b64,gsm8k-test-906,lost_earlier_result,"computed 6 red left, sums 4 + 3; restarts"
+oldest-b64,gsm8k-test-1067,lost_earlier_result,"computed 21000 cents, sums 35000; restarts"
+oldest-b64,gsm8k-test-1123,lost_earlier_result,"computed 15 and 30, sums 30 + 60"
+oldest-b64,gsm8k-test-291,lost_earlier_result,"computed 24 for adults, subtracts 48; restarts repeatedly"
+oldest-b64,gsm8k-test-164,reasoning,adds the accountant fee to the lost income
+oldest-b64,gsm8k-test-416,lost_earlier_result,"found 56, then verifies with 156 and answers 92; restarts the check"
+oldest-b64,gsm8k-test-1235,lost_earlier_result,"computed 3600 km, uses 6000 as the distance covered"
+oldest-b64,gsm8k-test-1120,lost_earlier_result,"computed round trip 280, multiplies visits by one-way 140"
+oldest-b64,gsm8k-test-1203,reasoning,treats the second floor as 7 times his height
+oldest-b64,gsm8k-test-532,lost_earlier_result,"computed 30, then uses 35 and swaps who is who"
+oldest-b64,gsm8k-test-564,lost_earlier_result,"computed 105 minutes, uses 15; restarts until the token cap"
+oldest-b64,gsm8k-test-440,lost_earlier_result,"converted length to 9 ft, divides by 3, then sets width equal to length"
+oldest-b64,gsm8k-test-858,reasoning,stops after two days
+oldest-b64,gsm8k-test-448,lost_earlier_result,"computed 340, sums 20 + 775; restarts"
+oldest-b64,gsm8k-test-1175,lost_earlier_result,"computed team A second half = 2, sums it as 1"
+oldest-b64,gsm8k-test-1241,lost_earlier_result,"computed cost 12.00, subtracts 2.40; restarts three times"
+oldest-b64,gsm8k-test-245,reasoning,sets 28 = 2f though it says twice the fish in both tanks
+oldest-b64,gsm8k-test-125,lost_earlier_result,12 spoons becomes 16 in the equation; restarts the list
+oldest-b64,gsm8k-test-46,reasoning,equation does not use the 220 cups
+oldest-b64,gsm8k-test-871,lost_earlier_result,"computed 24 on day one, sums it as 12"
+oldest-b64,gsm8k-test-701,lost_earlier_result,"computed 57 snacks, costs them as 76; also 12 friends copied as 11"
+oldest-b64,gsm8k-test-839,reasoning,computes 15 liters then says no more cows are needed
+oldest-b64,gsm8k-test-1041,lost_earlier_result,"computed 65 for chicken salad, sums 36 + 36"
+oldest-b64,gsm8k-test-721,lost_earlier_result,minutes and rates change between restarts
+oldest-b128,gsm8k-test-861,lost_earlier_result,"computed Amber = 6, subtracts Claire's 12"
+oldest-b128,gsm8k-test-1232,misread_number,"1/4 copied as 1/6, then repeats the same paragraph to the token cap"
+oldest-b128,gsm8k-test-151,lost_earlier_result,"250 cents becomes 25 dollars, 2.25 becomes 1.50"
+oldest-b128,gsm8k-test-724,lost_earlier_result,"total was 60 slices, recomputed with 11 per pizza"
+oldest-b128,gsm8k-test-889,lost_earlier_result,"computed 25 orchid petals, subtracts 20"
+oldest-b128,gsm8k-test-647,lost_earlier_result,"computed soil = 6 hours, sums 4 + 4"
+oldest-b128,gsm8k-test-906,answer_format,4 blue and 6 red are right but not summed to 10
+oldest-b128,gsm8k-test-1203,reasoning,adds first-floor height to the house height
+oldest-b128,gsm8k-test-532,lost_earlier_result,"computed current age 22, uses 27"
+oldest-b128,gsm8k-test-564,lost_earlier_result,"computed 105 minutes, uses 15"
+oldest-b128,gsm8k-test-236,lost_earlier_result,"computed 5 new pens, adds 1"
+oldest-b128,gsm8k-test-299,lost_earlier_result,"computed 30000, sums 21000; also rounds the bonus to 12 months"
+oldest-b128,gsm8k-test-871,lost_earlier_result,"computed 24 on day one, sums it as 12"
+oldest-b128,gsm8k-test-408,reasoning,subtracts the travel time a second time
+oldest-b128,gsm8k-test-161,lost_earlier_result,"computed 5 clownfish, sums 8; names garbled"
+oldest-b128,gsm8k-test-721,lost_earlier_result,rates and minutes swapped in the final sum

@@ -428,5 +428,4 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# Experiment outputs
-runs/
+# Experiment outputs are tracked (jsonl, config, summaries); logs are ignored by *.log above

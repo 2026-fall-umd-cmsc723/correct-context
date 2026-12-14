@@ -1,5 +1,20 @@
 # Final report outline
 
+> **READ FIRST (found 2026-12-14): the main grid's baseline is depressed by a precision problem.**
+> On the same 200 problems the model scores 135/200 in bfloat16 (the setting used for the MAIN and
+> WINDOW runs on the Mac) and 176/200 in float32 (the setting used for the ATTN run). Reading the 65
+> bfloat16 baseline failures shows 40 are a number copied wrongly from the question (25% becomes 5%,
+> 23 becomes 3); 38 of those 40 are solved correctly in float32. Until MAIN and WINDOW are rerun in
+> float32, treat every accuracy number below as provisional. The direction of the eviction effects
+> may hold, but the sizes and the baseline cannot be reported as they stand.
+>
+> **Error analysis sheet:** `report/error_analysis.csv` (116 failures; `proposed_tag` is Claude's
+> reading, `human_tag` is empty for the annotator). Proposed counts: baseline 65 = 40 misread_number,
+> 12 misinterpretation, 9 reasoning, 2 degenerate, 2 gold_questionable. oldest-b64 losses 35 = 26
+> lost_earlier_result, 7 reasoning, 1 degenerate, 1 misread_number. oldest-b128 losses 16 = 12
+> lost_earlier_result, 2 reasoning, 1 misread_number, 1 answer_format.
+
+
 Points to make for each section of `template.tex`. These are notes, not report text: fragments,
 numbers and pointers to the files they come from. Write the prose yourself in `draft.md`.
 
