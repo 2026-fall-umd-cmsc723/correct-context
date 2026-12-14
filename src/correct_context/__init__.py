@@ -42,6 +42,9 @@ def main() -> None:
     sw.add_argument("--seed", type=int, default=0)
     sw.add_argument("--prompt-style", default="user", choices=["user", "system"])
     sw.add_argument("--attn", default=None, choices=["eager", "sdpa"], help="Force an attention implementation.")
+    sw.add_argument("--dtype", default=None, choices=["float32", "bfloat16"],
+                    help="Weight precision. Default is bfloat16 on GPU/MPS, which loses accuracy on MPS; "
+                         "use float32 for reported results.")
     sw.add_argument("--out", default="runs")
     sw.add_argument("--out-dir", default=None, help="Exact output directory (overrides --out).")
 
@@ -75,7 +78,7 @@ def main() -> None:
             ratios=[float(r) for r in args.ratios.split(",") if r],
             layers=parse_layers(args.layers), mode=args.mode, recent=args.recent, recent_frac=args.recent_frac,
             max_new_tokens=args.max_new_tokens, seed=args.seed, prompt_style=args.prompt_style,
-            out_root=args.out, out_dir=args.out_dir, attn_implementation=args.attn,
+            out_root=args.out, out_dir=args.out_dir, attn_implementation=args.attn, dtype=args.dtype,
         )
         print(format_table(result["rows"]))
         print(f"\nresults in {result['run_dir']}")

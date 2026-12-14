@@ -83,6 +83,7 @@ def run_sweep(
     out_root: str = "runs",
     out_dir: Optional[str] = None,
     attn_implementation: Optional[str] = None,
+    dtype: Optional[str] = None,
     model: Any = None,
     tokenizer: Any = None,
     verbose: bool = True,
@@ -96,8 +97,11 @@ def run_sweep(
     if model is None:
         # Eager attention in bfloat16 is numerically broken on MPS (baseline accuracy collapses), so
         # eager sweeps load the weights in float32.
-        dtype = torch.float32 if attn_implementation == "eager" else None
-        model, tokenizer = load_model(spec, dtype=dtype, attn_implementation=attn_implementation)
+        # bfloat16 with the default kernels also loses accuracy on MPS (135/200 vs 176/200 in float32 on
+        # GSM8K), so pass dtype="float32" for any result that will be reported.
+        torch_dtype = getattr(torch, dtype) if dtype else (
+            torch.float32 if attn_implementation == "eager" else None)
+        model, tokenizer = load_model(spec, dtype=torch_dtype, attn_implementation=attn_implementation)
     stops = stop_token_ids(model, tokenizer)
 
     layer_tag = "" if layers is None else f"_L{layers[0]}-{layers[-1]}"
@@ -106,6 +110,8 @@ def run_sweep(
         layer_tag += f"_rf{recent_frac:g}"
     elif recent is not None:
         layer_tag += f"_rw{recent}"
+    if dtype is not None and not (dtype == "float32" and attn_implementation == "eager"):
+        layer_tag += f"_{dtype}"  # eager already implies float32, so it keeps its existing directory
     run_dir = Path(out_dir) if out_dir else Path(out_root) / (
         f"evict_{spec.key}_{dataset}-{split}_n{len(problems)}_s{seed}_{prompt_style}"
         f"_{attn_implementation or 'default'}{layer_tag}")
