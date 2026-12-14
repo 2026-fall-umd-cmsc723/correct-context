@@ -1,0 +1,95 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[hyperref]{naaclhlt2019}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{graphicx}
+\usepackage[normalem]{ulem}
+
+\usepackage{url}
+
+\aclfinalcopy 
+
+\title{KV Cache Steering for Improving Mathematical Reasoning in Small Language Models}
+
+\author{
+Amey Varhade \\
+\texttt{avarhade@umd.edu}
+\And
+Despoina Kosmopoulou \\
+\texttt{despoina@umd.edu}
+\And
+Joshua Au \\
+\texttt{jau1@umd.edu}
+\AND
+Dileesha Kannangara \\
+\texttt{dileesha@umd.edu}
+\And
+Alexander Medeiros \\
+\texttt{ajmed@umd.edu}
+}
+  
+% \setlength\textwidth{16.0cm}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Problem statement}
+Summarize the goal of your project and its motivations in this section.
+
+Some general guidelines for the final report: MINIMUM of 8 pages in this format (not including references),\footnote{Any obvious ``filler'' material will result in points being deducted. We are looking for 8 solid pages of content!} due \textbf{Dec 18 at 11:59pm ET (report uploaded to Gradescope AND an email with \emph{public} link to code or attached zip file with code sent to instructors account \url{cmsc723instructors@gmail.com}).}\footnote{Please do not include large data files in this zip! Only code that YOU wrote should be uploaded. It should have a detailed README and be reasonable clean and commented. If you're submitting a Github/Colab link, make sure it goes to a \emph{public} repository.} This report should obviously be more detailed than your proposal report.  It should contain multiple tables and/or plots that convey numerical information – for example, statistics about your data or annotations, accuracy or other results of running an algorithm on the data, or something else. Please use this LaTeX template to write your report. Note that some sections may not be relevant for your project; feel free to delete them and add other sections if you wish! If you're unsure whether to include something or not, please contact the instructors GMail account. \textbf{Your report must achieve a \emph{100\% Human} score on \href{https://www.pangram.com/}{Pangram} in order for us to grade it; any other score will automatically receive a zero.}\footnote{Our Gradescope autograder will give you a few submission attempts so that (1) you can make sure your proposal passes this check, but (2) you can't adversarially submit thousands of LLM-generated proposals until you fool the detector. \textbf{Please include any examples of model-generated text in figures instead of tables or in-text references, as these will be flagged as AI by the detector.}}
+
+\section{What you proposed vs. what you accomplished}
+Provide a short list of things you proposed to do (in the project proposal) and whether you actually completed these things or not. If you failed to do something, \emph{briefly} explain why! If you made significant changes to your project since the proposal, also note that here. You can go into more detail later in the report.  This section is more of a summary and should be no longer than a column, as in the example list below:
+
+\begin{itemize}
+\item \sout{Collect and preprocess dataset}
+\item \sout{Build and train (specific baseline model) on collected dataset and examine its performance}
+\item \sout{Build and train fancy model and examine its performance}
+\item \emph{Make fancy model perform better than baseline model}: We failed to do this because we only started working on our project on May 11
+\item \sout{Perform in-depth error analysis to figure out what kinds of examples our approach struggles with}
+\end{itemize}
+
+
+\section{Related work}
+Provide a survey of prior work that is related to your project. \textbf{Make sure to cite AT LEAST 10 papers in this section.} You don't have to describe all of them in detail, but for a couple of the most related papers, briefly describe what they did and how/why your approach differs. For a good example of a related work section, see Section 3 of  \url{https://arxiv.org/pdf/1804.08199.pdf}, which tells a story about the history of semantic role labeling and how particular papers relate to the proposed work. Your related work section should not read like a list of paper descriptions (if it does, you will lose points) but rather form a cohesive section. To  look  for  relevant  papers,  check  out  the  top NLP  conferences  (e.g.,  ACL,  EMNLP, NAACL) and ML conferences (ICLR, NeurIPS, ICLR, COLM). Make sure to properly cite them. You can cite a paper parenthetically like this~\citep{andrew2007scalable} or use the citation as a proper noun, as in ``\citet{borsch2011} show that...'' If you're not familiar with LaTeX, you’ll have to add entries to yourbib.bib to get them to show up when you cite them. Your related work section should be no longer than 1.5 columns in this format!
+
+\section{Your dataset}
+The most important rule of NLP: look at your data! Provide us with examples from your dataset, and describe your task in a coherent manner. Explain what properties of the data make your task challenging. Report the source of the dataset, its basic statistics (e.g., size, number of words/sentences/documents) and some other statistics that are specifically relevant to your task. Show a couple input / output pairs to make it clear what you're doing.
+
+\subsection{Data preprocessing}
+If you did any preprocessing, explain what you did (and why) here! 
+
+\subsection{Data annotation}
+If your project involves annotation, you may have started a pilot annotation experiment, annotating a few dozen or few hundred examples. What major issues have come up? Do you and your project partners agree or disagree on examples? Report interannotator agreement if applicable.
+
+\section{Baselines}
+What are your baselines, how do they work, and what are their results? Why did you choose these baselines over other models? Additionally, explain how each one works, and list the hyperparameters you are using and how you tuned them! Describe your train/validation/test split. If you have tuned any hyperparameters on your test set, expect a major point deduction! 
+
+\section{Your approach}
+What is your approach and how does it work? Do you expect it to fail in similar ways to your baselines? Did you manage to complete a working implementation? What libraries did you use to accomplish this (e.g., Tinker)? Did you rely on help from any existing implementations? If so, please link to them here. \textbf{What models or algorithms did you implement yourself, and what specific files in your linked/uploaded code are associated with these?} What kind of computers are you running your experiments on? Are there any issues that you could not solve? If you used Colab, were there any Colab-specific hacks you needed to make to train your model? What results did your model achieve, and how do these results compare to your baselines? Be specific!!! Note that there could be many other important details specific to your approach that you should include here if appropriate.
+
+\section{Error analysis}
+What kinds of inputs do your baselines fail at? What about your approach? Are there any semantic or syntactic commonalities between these difficult examples? \textbf{If relevant, perform a manual error analysis (e.g., annotate 100-200 failed examples for various properties, and then discuss the results and hypothesize about how these errors could be improved in the future).} 
+
+\section{Contributions of group members}
+List what each member of the group contributed to this project here. For example: 
+\begin{itemize}
+    \item member 1: did data collection / processing and lots of writing
+    \item member 2: built and trained models
+    \item member 3: error analysis and annotations
+\end{itemize}
+
+\textbf{If you would like to privately share more information about the workload division that may have caused extenuating circumstances (e.g., a member of the group was unreachable and did no work), please send a detailed note to the instructors GMail account. We will take these notes into account when assigning individual grades.}
+
+\section{Conclusion}
+What takeaways do you have about your project? What proved surprisingly difficult to accomplish? Were you surprised by your results? If you could continue working on your project in the future, what directions would you pursue?
+
+
+\bibliographystyle{apalike}
+\footnotesize
+\bibliography{yourbib}
+
+
+\end{document}
