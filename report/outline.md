@@ -199,22 +199,22 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
 | Budget | oldest | attention | keynorm + window | random + window |
 |---|---|---|---|---|
 | 16 | 15.5 | 16.5 | not run | not run |
-| 32 | 39.5 | 20.5 | 23.0 | pending |
+| 32 | 39.5 | 20.5 | 23.0 | 25.5 |
 | 64 | 66.0 | 39.0 | 45.5 | 48.0 |
 | 128 | 80.5 | 68.0 | 62.0 | 71.0 |
 | 256 | 87.5 | 85.0 | 84.0 | 85.5 |
 
   Accuracy in %, baseline 88.0. `attention` protects the newest half of its budget too.
 - [E] Result 4: `keynorm` + window never beats `random` + window. At 128 it is worse (12 problems
-  only keynorm solved, 30 only random solved, p=0.008); at 64 and 256 no difference (29 vs 34,
-  2 vs 5).
+  only keynorm solved, 30 only random solved, p=0.008); at 32, 64 and 256 no difference (18 vs 23,
+  29 vs 34, 2 vs 5).
 - [E] Result 5: spending the whole budget on recent tokens beats half recent plus half selected,
   for every selector. Discordant pairs, `oldest` first:
-  vs `random`+window: 52/16 at 64 (p<0.0001), 30/11 at 128 (p=0.004), 5/1 at 256 (n.s.).
+  vs `random`+window: 46/18 at 32 (p=0.0006), 52/16 at 64 (p<0.0001), 30/11 at 128 (p=0.004), 5/1 at 256 (n.s.).
   vs `keynorm`+window: 47/14 at 32, 60/19 at 64, 45/8 at 128 (all p<0.0001), 8/1 at 256 (p=0.04).
   vs `attention`: 49/11 at 32, 62/8 at 64 (both p<0.0001), 37/12 at 128 (p=0.0005), 7/2 at 256 (n.s.).
 - [E] Result 6: `attention` (H2O) does not beat the random selector either. vs `random`+window:
-  22/40 at 64 (p=0.03, attention worse), 19/25 at 128 (n.s.), 3/4 at 256 (n.s.). At 16 it ties
+  15/25 at 32 (n.s.), 22/40 at 64 (p=0.03, attention worse), 19/25 at 128 (n.s.), 3/4 at 256 (n.s.). At 16 it ties
   `oldest` (14/12). At 32 and 64 it also hits the cap far more often than `oldest` (44.5% and 25%
   of outputs against 15.5% and 2.5%).
 - [E] One-line summary of the eviction half: on this model and task, no scoring rule we tried
