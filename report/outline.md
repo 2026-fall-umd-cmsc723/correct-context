@@ -228,9 +228,12 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
 - [E] Caveats to state: one model, one dataset, 200 problems, greedy; budgets are absolute token
   counts on solutions with median 296 tokens, so 256 evicts little; H2O was designed for long
   prompts, and here the prompt is never evicted.
-- Plots to make: (a) accuracy vs budget, log-2 x axis, one line per policy, baseline as a
-  horizontal band with its CI; (b) truncation or loop rate vs budget; (c) accuracy vs fraction of
-  cache kept, which puts all policies on a memory axis.
+- Plots (made by `uv run --with matplotlib python scripts/plots.py`, files in `report/figures/` as
+  PDF and PNG; rerun after the last run finishes to add the missing point):
+  `accuracy_vs_budget` (one line per policy, 95% intervals, baseline band),
+  `cap_rate_vs_budget` (share of outputs hitting the token cap),
+  `accuracy_vs_kept` (same accuracies against the share of generated cache kept).
+  Dashed lines are the policies without a protected recent window.
 
 ## 7. Error analysis
 
