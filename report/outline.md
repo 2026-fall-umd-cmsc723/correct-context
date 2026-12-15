@@ -8,7 +8,7 @@
 > numbers in sections 5-7 are now float32. The bfloat16 runs are worth one sentence in the report
 > as a pitfall (see section 6), nothing more.
 >
-> **Still running on 12/15:** plain `random` at all budgets and plain `keynorm` at 32 and 16. Cells
+> **Still running on 12/15:** plain `random` at budgets 32 and 16 only. Cells
 > marked "pending" below. Refresh any table with
 > `uv run python scripts/combine_summary.py runs/<dir>` (writes `summary_all.csv`).
 >
@@ -154,11 +154,11 @@ Table to make (source `F32/summary_all.csv`):
 
 | Budget | oldest | keynorm | random |
 |---|---|---|---|
-| 16 | 15.5 | pending | pending |
-| 32 | 39.5 | pending | pending |
-| 64 | 66.0 | 0.5 | pending |
-| 128 | 80.5 | 8.5 | pending |
-| 256 | 87.5 | 49.5 | pending |
+| 16 | 15.5 | 0.0 | pending |
+| 32 | 39.5 | 1.0 | pending |
+| 64 | 66.0 | 0.5 | 3.0 |
+| 128 | 80.5 | 8.5 | 15.0 |
+| 256 | 87.5 | 49.5 | 57.5 |
 
 Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
 
@@ -192,7 +192,11 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
   p=0.003). 64 keeps 22% and loses 22 points. 32 and 16 fall to 39.5% and 15.5%.
 - [E] Result 2 (`F32`): plain `keynorm` collapses. Budget 64: 0.5% accuracy, 98.5% of outputs loop
   to the cap. 128: 8.5%, 79% loop. Even 256 (keeps 78% of entries) is 49.5% with 12.5% looping.
-  Plain `random`: pending.
+  Budgets 32 and 16: 1.0% and 0.0%.
+  Plain `random` collapses the same way: 3.0% at 64 (99.5% loop), 15.0% at 128 (76% loop), 57.5%
+  at 256 (16% loop). Budgets 32 and 16 pending.
+  Plain `keynorm` is no better than plain `random` and is worse at 128 (5 vs 18 discordant,
+  p=0.01) and 256 (16 vs 32, p=0.03).
 - [E] Result 3 (`F32W`): protecting the newest half of the budget removes the collapse (looping
   2.5% or less at every budget), so the collapse came from evicting the newest tokens.
 

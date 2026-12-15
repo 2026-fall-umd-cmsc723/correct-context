@@ -9,12 +9,12 @@
   "prompt_style": "user",
   "attn_implementation": "eager",
   "policies": [
-    "random"
+    "random",
+    "keynorm"
   ],
   "budgets": [
-    256,
-    128,
-    64
+    32,
+    16
   ],
   "ratios": [],
   "layers": null,
