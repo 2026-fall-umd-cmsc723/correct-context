@@ -8,8 +8,7 @@
 > numbers in sections 5-7 are now float32. The bfloat16 runs are worth one sentence in the report
 > as a pitfall (see section 6), nothing more.
 >
-> **Still running on 12/15:** plain `random` at budget 16 only (one table cell; expect about 0%). Cells
-> marked "pending" below. Refresh any table with
+> **All float32 runs finished 2026-12-15.** Tables come from
 > `uv run python scripts/combine_summary.py runs/<dir>` (writes `summary_all.csv`).
 >
 > **Error analysis sheet:** `report/error_analysis.csv`, rebuilt on `F32` (91 failures: 24 baseline,
@@ -154,7 +153,7 @@ Table to make (source `F32/summary_all.csv`):
 
 | Budget | oldest | keynorm | random |
 |---|---|---|---|
-| 16 | 15.5 | 0.0 | pending |
+| 16 | 15.5 | 0.0 | 0.0 |
 | 32 | 39.5 | 1.0 | 1.0 |
 | 64 | 66.0 | 0.5 | 3.0 |
 | 128 | 80.5 | 8.5 | 15.0 |
@@ -194,7 +193,7 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
   to the cap. 128: 8.5%, 79% loop. Even 256 (keeps 78% of entries) is 49.5% with 12.5% looping.
   Budgets 32 and 16: 1.0% and 0.0%.
   Plain `random` collapses the same way: 3.0% at 64 (99.5% loop), 15.0% at 128 (76% loop), 57.5%
-  at 256 (16% loop). Budget 32: 1.0%. Budget 16 pending.
+  at 256 (16% loop). Budget 32: 1.0%. Budget 16: 0.0% (every output hits the cap).
   Plain `keynorm` is no better than plain `random` and is worse at 128 (5 vs 18 discordant,
   p=0.01) and 256 (16 vs 32, p=0.03).
 - [E] Result 3 (`F32W`): protecting the newest half of the budget removes the collapse (looping
@@ -229,7 +228,7 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
   counts on solutions with median 296 tokens, so 256 evicts little; H2O was designed for long
   prompts, and here the prompt is never evicted.
 - Plots (made by `uv run --with matplotlib python scripts/plots.py`, files in `report/figures/` as
-  PDF and PNG; rerun after the last run finishes to add the missing point):
+  PDF and PNG):
   `accuracy_vs_budget` (one line per policy, 95% intervals, baseline band),
   `cap_rate_vs_budget` (share of outputs hitting the token cap),
   `accuracy_vs_kept` (same accuracies against the share of generated cache kept).
