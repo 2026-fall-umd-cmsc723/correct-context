@@ -155,7 +155,7 @@ Table to make (source `F32/summary_all.csv`):
 | Budget | oldest | keynorm | random |
 |---|---|---|---|
 | 16 | 15.5 | 0.0 | pending |
-| 32 | 39.5 | 1.0 | 1.5 |
+| 32 | 39.5 | 1.0 | 1.0 |
 | 64 | 66.0 | 0.5 | 3.0 |
 | 128 | 80.5 | 8.5 | 15.0 |
 | 256 | 87.5 | 49.5 | 57.5 |
@@ -194,7 +194,7 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
   to the cap. 128: 8.5%, 79% loop. Even 256 (keeps 78% of entries) is 49.5% with 12.5% looping.
   Budgets 32 and 16: 1.0% and 0.0%.
   Plain `random` collapses the same way: 3.0% at 64 (99.5% loop), 15.0% at 128 (76% loop), 57.5%
-  at 256 (16% loop). Budget 32: 1.5%. Budget 16 pending.
+  at 256 (16% loop). Budget 32: 1.0%. Budget 16 pending.
   Plain `keynorm` is no better than plain `random` and is worse at 128 (5 vs 18 discordant,
   p=0.01) and 256 (16 vs 32, p=0.03).
 - [E] Result 3 (`F32W`): protecting the newest half of the budget removes the collapse (looping
