@@ -12,8 +12,10 @@
 > marked "pending" below. Refresh any table with
 > `uv run python scripts/combine_summary.py runs/<dir>` (writes `summary_all.csv`).
 >
-> **Error analysis sheet:** `report/error_analysis.csv` currently describes the bfloat16 runs and
-> must be regenerated on `F32` before anyone confirms tags (in progress).
+> **Error analysis sheet:** `report/error_analysis.csv`, rebuilt on `F32` (91 failures: 24 baseline,
+> 48 `oldest`-64 losses, 19 `oldest`-128 losses). `proposed_tag` and `proposed_note` are Claude's
+> reading; `human_tag` is empty for the annotator to confirm or change. The bfloat16 version is
+> kept in `report/bf16/` for reference only.
 
 Points to make for each section of `template.tex`. These are notes, not report text: fragments,
 numbers and pointers to the files they come from. Write the prose yourself in `draft.md`.
@@ -249,6 +251,25 @@ analysis of 100-200 failures; the lists of failed problems are ready for someone
 | 335-1,024 tokens | 77.3 | 68.2 | 48.5 | 53.0 |
 
   Short solutions are nearly untouched at 128; damage concentrates in the longer ones.
+- [E] Proposed manual tags (to be confirmed by a human in `error_analysis.csv`):
+
+| Tag | Baseline (24) | oldest-64 losses (48) | oldest-128 losses (19) |
+|---|---|---|---|
+| lost_earlier_result | 0 | 37 | 13 |
+| reasoning | 8 | 7 | 4 |
+| misinterpretation | 11 | 1 | 1 |
+| degenerate (loop to cap) | 2 | 2 | 0 |
+| answer_format | 0 | 1 | 1 |
+| gold_questionable | 3 | 0 | 0 |
+
+  `lost_earlier_result`: the solution computes a value correctly, then a later step uses a
+  different number for it (often after restating a step it already did). It accounts for about
+  three quarters of the eviction losses and none of the baseline failures. Baseline failures are
+  instead misreadings of the question and ordinary reasoning slips.
+- [E] Things seen while reading that may be worth a sentence: steps get repeated ("Next, we
+  calculate..." for a quantity already computed) once the first computation leaves the window;
+  the final sum is where the wrong value usually appears; proper names drift in a few outputs
+  (the prompt is never evicted, so the name is still available, yet the model stops copying it).
 - [E] Manual analysis to do: read the 48 `oldest`-64 losses and the 19 `oldest`-128 losses. Label
   each: lost an earlier number, restarted the problem, changed method, arithmetic slip unrelated
   to eviction. Hypothesis to test: the model needs a quantity computed more than a budget ago.
