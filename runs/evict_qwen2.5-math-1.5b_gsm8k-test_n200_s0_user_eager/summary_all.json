@@ -152,6 +152,32 @@
       "mcnemar_p": 1.0
     },
     {
+      "name": "random-b32",
+      "policy": "random",
+      "budget": 32,
+      "ratio": null,
+      "layers": null,
+      "n": 200,
+      "accuracy": 0.01,
+      "mean_tokens": 1019.345,
+      "truncated_rate": 0.995,
+      "no_answer_rate": 0.03,
+      "looping_rate": 0.995,
+      "end_loop_rate": 0.995,
+      "repeated_32gram_rate": 0.995,
+      "mean_rep4": 0.8975941342910001,
+      "tokens_per_sec": 41.35986934867066,
+      "acc_ci95": [
+        0.0027,
+        0.0357
+      ],
+      "mean_final_kept_frac": 0.032863275107314356,
+      "mean_evicted": 986.345,
+      "wins_vs_baseline": 1,
+      "losses_vs_baseline": 175,
+      "mcnemar_p": 0.0
+    },
+    {
       "name": "random-b64",
       "policy": "random",
       "budget": 64,
@@ -491,6 +517,6 @@
     }
   ],
   "unfinished": [
-    "random-b32 (1/200)"
+    "random-b16 (14/200)"
   ]
 }
