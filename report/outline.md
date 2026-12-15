@@ -1,19 +1,19 @@
 # Final report outline
 
-> **READ FIRST (found 2026-12-14): the main grid's baseline is depressed by a precision problem.**
-> On the same 200 problems the model scores 135/200 in bfloat16 (the setting used for the MAIN and
-> WINDOW runs on the Mac) and 176/200 in float32 (the setting used for the ATTN run). Reading the 65
-> bfloat16 baseline failures shows 40 are a number copied wrongly from the question (25% becomes 5%,
-> 23 becomes 3); 38 of those 40 are solved correctly in float32. Until MAIN and WINDOW are rerun in
-> float32, treat every accuracy number below as provisional. The direction of the eviction effects
-> may hold, but the sizes and the baseline cannot be reported as they stand.
+> **READ FIRST (updated 2026-12-15): report the float32 runs, not the bfloat16 ones.**
+> The first grid (`MAIN`, `WINDOW`) ran in bfloat16 on the Mac, where the baseline is 135/200. The
+> same 200 problems in float32 give 176/200. Of the 65 bfloat16 baseline failures, 40 were a number
+> copied wrongly from the question (25% becomes 5%, 23 becomes 3) and 38 of those 40 are solved in
+> float32. Everything was rerun in float32 (`F32`, `F32W` below) with one shared baseline. All
+> numbers in sections 5-7 are now float32. The bfloat16 runs are worth one sentence in the report
+> as a pitfall (see section 6), nothing more.
 >
-> **Error analysis sheet:** `report/error_analysis.csv` (116 failures; `proposed_tag` is Claude's
-> reading, `human_tag` is empty for the annotator). Proposed counts: baseline 65 = 40 misread_number,
-> 12 misinterpretation, 9 reasoning, 2 degenerate, 2 gold_questionable. oldest-b64 losses 35 = 26
-> lost_earlier_result, 7 reasoning, 1 degenerate, 1 misread_number. oldest-b128 losses 16 = 12
-> lost_earlier_result, 2 reasoning, 1 misread_number, 1 answer_format.
-
+> **Still running on 12/15:** plain `random` at all budgets and plain `keynorm` at 32 and 16. Cells
+> marked "pending" below. Refresh any table with
+> `uv run python scripts/combine_summary.py runs/<dir>` (writes `summary_all.csv`).
+>
+> **Error analysis sheet:** `report/error_analysis.csv` currently describes the bfloat16 runs and
+> must be regenerated on `F32` before anyone confirms tags (in progress).
 
 Points to make for each section of `template.tex`. These are notes, not report text: fragments,
 numbers and pointers to the files they come from. Write the prose yourself in `draft.md`.
@@ -22,9 +22,12 @@ Tags: **[E]** eviction half, data exists in this repo. **[S]** steering half, ne
 team (numbers here are from their 12/12 summary; confirm with Amey and Joshua). **[ALL]** everyone.
 
 Results folders, all under `runs/`:
-- `MAIN` = `evict_qwen2.5-math-1.5b_gsm8k-test_n200_s0_user_default/` (summary.csv, one .jsonl per setting)
-- `WINDOW` = `evict_qwen2.5-math-1.5b_gsm8k-test_n200_s0_user_default_rf0.5/`
-- `ATTN` = `evict_qwen2.5-math-1.5b_gsm8k-test_n200_s0_user_eager/` (running as of 12/14)
+- `MAIN` = `evict_qwen2.5-math-1.5b_gsm8k-test_n200_s0_user_default/` bfloat16, superseded
+- `WINDOW` = `evict_qwen2.5-math-1.5b_gsm8k-test_n200_s0_user_default_rf0.5/` bfloat16, superseded
+- `F32` = `evict_qwen2.5-math-1.5b_gsm8k-test_n200_s0_user_eager/` float32: baseline, oldest, keynorm,
+  random, attention. **Report these.** Use `summary_all.csv`, not `summary.csv`.
+- `F32W` = `evict_qwen2.5-math-1.5b_gsm8k-test_n200_s0_user_eager_rf0.5/` float32, keynorm and random
+  with the newest half of the budget protected. **Report these.**
 
 ## Requirements from the template (check before submitting)
 
@@ -62,8 +65,8 @@ schedule (lines 370-371). Check the submitted PDF, since the .tex has commented-
 
 - [S] Mean-difference and cPCA steering vectors: done. SAE-guided steering: confirm status.
 - [S] Steering improves accuracy: not achieved (null result). Brief reason belongs here.
-- [E] Compare against standard eviction methods: done for recency, random, key-norm; attention
-  (H2O-style) running.
+- [E] Compare against standard eviction methods: done for recency, random, key-norm and attention
+  (H2O-style).
 - [E] Probe-based eviction (probe confidence selects entries to evict): not done. Reason to state
   briefly (time; eviction was scheduled as a one-week "if time permits" item).
 - [E] Eviction combined with steering: not done.
@@ -102,14 +105,14 @@ Suggested story arc (three short movements, then the gap we fill):
 
 - [E] GSM8K: grade-school word problems, single numeric answer, worked solutions. Test split has
   1,319 problems. We use a seeded sample of 200 (`--seed 0`), same 200 for every setting.
-- [E] Sample statistics (from `MAIN/baseline.jsonl`): questions 18-107 words, mean 44. Baseline
-  solutions 117-1,024 generated tokens, median 311, mean 323.
+- [E] Sample statistics (from `F32/baseline.jsonl`): questions 18-107 words, mean 44. Baseline
+  solutions 125-1,024 generated tokens, median 296, mean 311.
 - [E] Why it suits the task: needs several chained steps, so later steps depend on numbers produced
   earlier. That dependence is what eviction puts at risk. Answers are exactly checkable.
 - [E] Why it is challenging here: budget is in tokens but problems differ in length, so a fixed
   budget is a different fraction of each problem. 140 of 200 baseline solutions exceed 256 tokens;
-  199 exceed 128.
-- [E] Input/output example: pick 1-2 problems from `MAIN/baseline.jsonl` (fields `question`,
+  197 exceed 128.
+- [E] Input/output example: pick 1-2 problems from `F32/baseline.jsonl` (fields `question`,
   `answer`). The question is human-written dataset text and can go in the body; the model's
   solution must be an image.
 - [S] MATH-500 (500 problems) for steering evaluation; PRM800K step pairs (2,000 pairs: 1,803
@@ -129,8 +132,8 @@ Suggested story arc (three short movements, then the gap we fill):
 
 ## 5. Baselines
 
-- [E] Full-cache baseline: same model, greedy decoding, 1,024 new-token cap. 67.5% (135/200),
-  95% CI [61, 74]. 1% hit the cap.
+- [E] Full-cache baseline: same model, greedy decoding, 1,024 new-token cap, float32. 88.0%
+  (176/200), 95% CI [83, 92]. 1% hit the cap. Median solution length 296 tokens.
 - [E] Random eviction: the control. Any scored policy must beat it at equal budget.
 - [E] Recency (`oldest`): simplest non-trivial policy; needs no information about the tokens.
 - [E] Why these: they separate "how many entries" from "which entries".
@@ -145,17 +148,17 @@ Suggested story arc (three short movements, then the gap we fill):
 - [S] Steering baselines: unsteered model 76.4% on MATH-500; norm-matched random vector 76.2%.
   Vectors built on PRM800K train, layer and strength chosen on dev (confirm with the team).
 
-Table to make (source `MAIN/summary.csv`):
+Table to make (source `F32/summary_all.csv`):
 
 | Budget | oldest | keynorm | random |
 |---|---|---|---|
-| 16 | 14.0 | 1.0 | 0.0 |
-| 32 | 29.0 | 0.5 | 1.5 |
-| 64 | 50.5 | 0.5 | 1.5 |
-| 128 | 60.0 | 3.0 | 9.0 |
-| 256 | 67.0 | 39.5 | 47.5 |
+| 16 | 15.5 | pending | pending |
+| 32 | 39.5 | pending | pending |
+| 64 | 66.0 | 0.5 | pending |
+| 128 | 80.5 | 8.5 | pending |
+| 256 | 87.5 | 49.5 | pending |
 
-Accuracy in %, 200 problems, full-cache baseline 67.5.
+Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
 
 ## 6. Your approach
 
@@ -174,30 +177,51 @@ Accuracy in %, 200 problems, full-cache baseline 67.5.
   (decode loop with intervention hooks), `sweep.py` (grid, resume, statistics), `grading.py`,
   `metrics.py`, `evaluate.py`, `models.py`, `data.py`; tests in `tests/` (22). Existing libraries:
   PyTorch, Hugging Face transformers and datasets. Disclose AI coding assistance as the course allows.
-- [E] Hardware: MacBook Pro (Apple silicon, MPS), bfloat16, about 60 tokens/s; the main grid
-  (16 settings x 200 problems) took roughly 9 hours. [S] Steering ran on UMD Nexus via Slurm.
-- [E] Issue found: reading attention weights (eager attention) in bfloat16 on MPS broke the model
-  (3 of the first 6 baseline problems right, against 6 of 6 normally). Fixed by running attention
-  sweeps in float32. Consequence: `ATTN` has its own baseline; compare drops from baseline.
-- [E] Result 1 (`MAIN`): recency degrades smoothly. 256 matches baseline (1 win, 2 losses) while
-  keeping 82% of generated entries. 128 keeps 44% and loses 7.5 points (1 win, 16 losses, p=0.0003).
-- [E] Result 2 (`MAIN`): `keynorm` and `random` collapse. At budgets up to 64, 99-100% of outputs
-  loop to the cap.
-- [E] Result 3 (`WINDOW`): protecting the newest half of the budget removes the collapse
-  (looping under 5%), so the collapse came from evicting the newest tokens.
+- [E] Hardware: MacBook Pro (M4 Max, MPS), float32, about 36 tokens/s for one run. The float32
+  grid (27 settings x 200 problems) took roughly a day with up to three runs sharing the GPU.
+  [S] Steering ran on UMD Nexus via Slurm.
+- [E] Issue found (worth a short paragraph, it cost a full rerun): bfloat16 on MPS silently
+  degrades this model. Baseline 135/200 in bfloat16 against 176/200 in float32 on the same
+  problems; the extra failures are mostly numbers miscopied from the question. With eager
+  attention bfloat16 was worse still (3 of the first 6 right). All reported runs use float32 and
+  share one baseline, so every policy is compared on the same footing.
+- [E] Result 1 (`F32`): recency degrades smoothly. 256 matches baseline (0 wins, 1 loss) while
+  keeping 84% of generated entries. 128 keeps 46% and loses 7.5 points (4 wins, 19 losses,
+  p=0.003). 64 keeps 22% and loses 22 points. 32 and 16 fall to 39.5% and 15.5%.
+- [E] Result 2 (`F32`): plain `keynorm` collapses. Budget 64: 0.5% accuracy, 98.5% of outputs loop
+  to the cap. 128: 8.5%, 79% loop. Even 256 (keeps 78% of entries) is 49.5% with 12.5% looping.
+  Plain `random`: pending.
+- [E] Result 3 (`F32W`): protecting the newest half of the budget removes the collapse (looping
+  2.5% or less at every budget), so the collapse came from evicting the newest tokens.
 
-| Budget | oldest | keynorm + window | random + window |
-|---|---|---|---|
-| 32 | 29.0 | 16.0 | 16.5 |
-| 64 | 50.5 | 30.5 | 34.0 |
-| 128 | 60.0 | 48.5 | 57.0 |
-| 256 | 67.0 | 64.5 | 66.5 |
+| Budget | oldest | attention | keynorm + window | random + window |
+|---|---|---|---|---|
+| 16 | 15.5 | 16.5 | not run | not run |
+| 32 | 39.5 | 20.5 | 23.0 | pending |
+| 64 | 66.0 | 39.0 | 45.5 | 48.0 |
+| 128 | 80.5 | 68.0 | 62.0 | 71.0 |
+| 256 | 87.5 | 85.0 | 84.0 | 85.5 |
 
-- [E] Result 4: `keynorm` + window never beats `random` + window; at 128 it is worse (9 problems
-  only keynorm solved, 26 only random solved, p=0.006).
-- [E] Result 5: spending the whole budget on recent tokens is at least as good as half recent plus
-  half selected. `oldest`-64 beats `random`+window-64 (48 vs 15 discordant, p<0.0001).
-- [E] Result 6 (pending): `attention` rows from `ATTN`.
+  Accuracy in %, baseline 88.0. `attention` protects the newest half of its budget too.
+- [E] Result 4: `keynorm` + window never beats `random` + window. At 128 it is worse (12 problems
+  only keynorm solved, 30 only random solved, p=0.008); at 64 and 256 no difference (29 vs 34,
+  2 vs 5).
+- [E] Result 5: spending the whole budget on recent tokens beats half recent plus half selected,
+  for every selector. Discordant pairs, `oldest` first:
+  vs `random`+window: 52/16 at 64 (p<0.0001), 30/11 at 128 (p=0.004), 5/1 at 256 (n.s.).
+  vs `keynorm`+window: 47/14 at 32, 60/19 at 64, 45/8 at 128 (all p<0.0001), 8/1 at 256 (p=0.04).
+  vs `attention`: 49/11 at 32, 62/8 at 64 (both p<0.0001), 37/12 at 128 (p=0.0005), 7/2 at 256 (n.s.).
+- [E] Result 6: `attention` (H2O) does not beat the random selector either. vs `random`+window:
+  22/40 at 64 (p=0.03, attention worse), 19/25 at 128 (n.s.), 3/4 at 256 (n.s.). At 16 it ties
+  `oldest` (14/12). At 32 and 64 it also hits the cap far more often than `oldest` (44.5% and 25%
+  of outputs against 15.5% and 2.5%).
+- [E] One-line summary of the eviction half: on this model and task, no scoring rule we tried
+  picks old tokens better than chance, and keeping only the most recent tokens is the best policy
+  at every budget. At 256 (84% of the generated cache) all windowed policies are within noise of
+  baseline, so the memory saving available for free is small.
+- [E] Caveats to state: one model, one dataset, 200 problems, greedy; budgets are absolute token
+  counts on solutions with median 296 tokens, so 256 evicts little; H2O was designed for long
+  prompts, and here the prompt is never evicted.
 - Plots to make: (a) accuracy vs budget, log-2 x axis, one line per policy, baseline as a
   horizontal band with its CI; (b) truncation or loop rate vs budget; (c) accuracy vs fraction of
   cache kept, which puts all policies on a memory axis.
@@ -207,24 +231,25 @@ Accuracy in %, 200 problems, full-cache baseline 67.5.
 Counts below are automatic, from flags in the .jsonl files. The template asks for a manual
 analysis of 100-200 failures; the lists of failed problems are ready for someone to read.
 
-- [E] Baseline failures: 65 of 200. Only 2 hit the cap and 1 had no answer, so the baseline
-  mostly fails by finishing with a wrong number.
+- [E] Baseline failures: 24 of 200. 2 hit the cap and 1 had no answer, so the baseline mostly
+  fails by finishing with a wrong number.
 - [E] Two failure modes under eviction, with different causes:
-  - Collapse into repetition: `keynorm`-64, 133 of 134 losses loop to the cap; `random`-64, 132 of
-    132. Outputs end in one digit repeated hundreds of times.
-  - Wrong answer, completed normally: `oldest`-64, 34 of 35 losses finished with a wrong answer;
-    `oldest`-128, 15 of 16.
-- [E] Recency at small budgets mixes both: `oldest`-16, 40 of 113 losses loop; `oldest`-32, 20 of 81.
+  - Collapse into repetition: plain `keynorm`-64, 173 of 175 losses loop to the cap; `keynorm`-128,
+    133 of 159. Outputs end in one digit repeated hundreds of times.
+  - Wrong answer, completed normally: `oldest`-64, 46 of 48 losses finished with a wrong answer;
+    `oldest`-128, 19 of 19; `attention`-128, 41 of 42.
+- [E] Small budgets mix both: `oldest`-16, 57 of 147 losses hit the cap; `oldest`-32, 25 of 99;
+  `attention`-32, 69 of 136; `attention`-64, 39 of 99.
 - [E] Length effect (problems split into thirds by baseline solution length):
 
-| Baseline length | Baseline acc | oldest-128 | oldest-64 |
-|---|---|---|---|
-| 117-271 tokens | 71.6 | 71.6 | 65.7 |
-| 273-346 tokens | 76.1 | 64.2 | 55.2 |
-| 347-1,024 tokens | 54.5 | 43.9 | 30.3 |
+| Baseline length | Baseline acc | oldest-128 | oldest-64 | attention-128 |
+|---|---|---|---|---|
+| 125-263 tokens | 92.5 | 91.0 | 85.1 | 86.6 |
+| 264-334 tokens | 94.0 | 82.1 | 64.2 | 64.2 |
+| 335-1,024 tokens | 77.3 | 68.2 | 48.5 | 53.0 |
 
-  Short solutions are untouched at 128; damage concentrates in the longer ones.
-- [E] Manual analysis to do: read the 35 `oldest`-64 losses and the 16 `oldest`-128 losses. Label
+  Short solutions are nearly untouched at 128; damage concentrates in the longer ones.
+- [E] Manual analysis to do: read the 48 `oldest`-64 losses and the 19 `oldest`-128 losses. Label
   each: lost an earlier number, restarted the problem, changed method, arithmetic slip unrelated
   to eviction. Hypothesis to test: the model needs a quantity computed more than a budget ago.
 - [E] Also worth reading: the wins (problems eviction fixed). Few (1-6 per setting); do they share
@@ -244,10 +269,10 @@ analysis of 100-200 failures; the lists of failed problems are ready for someone
 ## 9. Conclusion
 
 - [E] Takeaway: for this model and task, how many recent tokens are kept decides accuracy;
-  key-norm selection of older tokens does no better than random selection.
+  neither key-norm nor accumulated attention selects older tokens better than random selection.
 - [E] Practical reading: a recency window of about the median solution length is nearly free but
-  saves little; halving the cache costs about 7 points.
-- [E] Surprise worth naming: a published importance score ties with or loses to random here.
+  saves little (256 keeps 84%); keeping 46% of the cache (budget 128) costs 7.5 points.
+- [E] Surprise worth naming: two published importance scores tie with or lose to random here.
   Offer hypotheses, not conclusions (math-tuned small model; arithmetic depends on local context;
   our key-norm averages over layers and heads).
 - [S] Steering takeaway: null result; what that says about mean-difference and cPCA directions.
