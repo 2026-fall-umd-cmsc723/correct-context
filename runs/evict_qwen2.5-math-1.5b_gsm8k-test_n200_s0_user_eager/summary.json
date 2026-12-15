@@ -1,0 +1,131 @@
+{
+  "config": {
+    "model": "qwen2.5-math-1.5b",
+    "hf_id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+    "dataset": "gsm8k",
+    "split": "test",
+    "n": 200,
+    "seed": 0,
+    "max_new_tokens": 1024,
+    "prompt_style": "user",
+    "attn_implementation": "eager",
+    "policies": [
+      "keynorm",
+      "random"
+    ],
+    "budgets": [
+      256,
+      128,
+      64,
+      32,
+      16
+    ],
+    "ratios": [],
+    "layers": null,
+    "mode": "drop",
+    "recent": null,
+    "recent_frac": null,
+    "dtype": "torch.float32"
+  },
+  "rows": [
+    {
+      "name": "baseline",
+      "policy": "none",
+      "budget": null,
+      "ratio": null,
+      "layers": null,
+      "n": 200,
+      "accuracy": 0.88,
+      "mean_tokens": 310.83,
+      "truncated_rate": 0.01,
+      "no_answer_rate": 0.005,
+      "looping_rate": 0.01,
+      "end_loop_rate": 0.01,
+      "repeated_32gram_rate": 0.01,
+      "mean_rep4": 0.22454439708744323,
+      "tokens_per_sec": 36.000486446105825,
+      "acc_ci95": [
+        0.8277,
+        0.918
+      ]
+    },
+    {
+      "name": "keynorm-b256",
+      "policy": "keynorm",
+      "budget": 256,
+      "ratio": null,
+      "layers": null,
+      "n": 200,
+      "accuracy": 0.495,
+      "mean_tokens": 382.66,
+      "truncated_rate": 0.125,
+      "no_answer_rate": 0.005,
+      "looping_rate": 0.125,
+      "end_loop_rate": 0.125,
+      "repeated_32gram_rate": 0.125,
+      "mean_rep4": 0.27153798303591503,
+      "tokens_per_sec": 10.811070427628602,
+      "acc_ci95": [
+        0.4265,
+        0.5637
+      ],
+      "mean_final_kept_frac": 0.7844809370090142,
+      "mean_evicted": 139.455,
+      "wins_vs_baseline": 0,
+      "losses_vs_baseline": 77,
+      "mcnemar_p": 0.0
+    },
+    {
+      "name": "keynorm-b128",
+      "policy": "keynorm",
+      "budget": 128,
+      "ratio": null,
+      "layers": null,
+      "n": 200,
+      "accuracy": 0.085,
+      "mean_tokens": 858.27,
+      "truncated_rate": 0.79,
+      "no_answer_rate": 0.005,
+      "looping_rate": 0.79,
+      "end_loop_rate": 0.79,
+      "repeated_32gram_rate": 0.79,
+      "mean_rep4": 0.6658576575212417,
+      "tokens_per_sec": 8.606975975739573,
+      "acc_ci95": [
+        0.0537,
+        0.1319
+      ],
+      "mean_final_kept_frac": 0.22112313710491144,
+      "mean_evicted": 729.32,
+      "wins_vs_baseline": 0,
+      "losses_vs_baseline": 159,
+      "mcnemar_p": 0.0
+    },
+    {
+      "name": "keynorm-b64",
+      "policy": "keynorm",
+      "budget": 64,
+      "ratio": null,
+      "layers": null,
+      "n": 200,
+      "accuracy": 0.005,
+      "mean_tokens": 1016.345,
+      "truncated_rate": 0.985,
+      "no_answer_rate": 0.005,
+      "looping_rate": 0.985,
+      "end_loop_rate": 0.985,
+      "repeated_32gram_rate": 1.0,
+      "mean_rep4": 0.8613258386887412,
+      "tokens_per_sec": 16.234466884383853,
+      "acc_ci95": [
+        0.0009,
+        0.0278
+      ],
+      "mean_final_kept_frac": 0.06381902581324198,
+      "mean_evicted": 951.345,
+      "wins_vs_baseline": 0,
+      "losses_vs_baseline": 175,
+      "mcnemar_p": 0.0
+    }
+  ]
+}
