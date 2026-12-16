@@ -47,6 +47,8 @@ Unfortunately, none of the eviction policies beat baseline (Table 1). However, t
 
 Notice our oldest policy only lost a single problem from baseline while evicting about 16% of the cache at max budget. At half that budget, 128, the same policy gained 4 problems and lost 19 against the baseline while evicting about 54% of the cache. Finally, observe plain keynorm and plain random whose accuracy never rose above 60% for any of the budgets and lowering to a staggering 0% on the minimum budget with high degeneracy.
 
+Considering the impressively low accuracy, we decided to implement a protected recency window to the keynorm and random eviction methods to understand if those methods could perform better when excluding the most recent tokens from the eviction candidates. After implementing the protected recency window, the keynorm and random methods jumped from near zero to over 20% accuracy at budget 32 and up. There is also considerably less degeneracy at no more than 3.5% of outputs whereas degeneracy was observed on up to 99.5% of solutions without the protected window. Keynorm still never beats random with or without the protected window. Additionally, attention eviction was worse than both keynorm and random at lower budgets while winning over keynorm at higher budgets (128, 256) and still narrowly losing to random throughout. To confirm, oldest is still the best eviction policy from budget 32 up which leaves me pessimistic we'll find good eviction candidates using simple heuristics.
+
 
 ## 7. Error analysis
 

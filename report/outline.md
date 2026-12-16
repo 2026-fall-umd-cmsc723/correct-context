@@ -197,7 +197,7 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
   Plain `keynorm` is no better than plain `random` and is worse at 128 (5 vs 18 discordant,
   p=0.01) and 256 (16 vs 32, p=0.03).
 - [E] Result 3 (`F32W`): protecting the newest half of the budget removes the collapse (looping
-  2.5% or less at every budget), so the collapse came from evicting the newest tokens.
+  3.5% or less at every budget; outputs hitting the cap 12% or less), so the collapse came from evicting the newest tokens.
 
 | Budget | oldest | attention | keynorm + window | random + window |
 |---|---|---|---|---|
