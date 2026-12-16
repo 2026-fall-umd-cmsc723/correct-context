@@ -13,7 +13,8 @@
 >
 > **Error analysis sheet:** `report/error_analysis.csv`, rebuilt on `F32` (91 failures: 24 baseline,
 > 48 `oldest`-64 losses, 19 `oldest`-128 losses). `proposed_tag` and `proposed_note` are Claude's
-> reading; `human_tag` is empty for the annotator to confirm or change. The bfloat16 version is
+> reading; `human_tag` was filled in by Alexander on 2026-12-16, who reviewed all 91 rows in batches
+> and agreed with every proposed tag. The bfloat16 version is
 > kept in `report/bf16/` for reference only.
 
 Points to make for each section of `template.tex`. These are notes, not report text: fragments,
@@ -257,7 +258,7 @@ analysis of 100-200 failures; the lists of failed problems are ready for someone
 | 335-1,024 tokens | 77.3 | 68.2 | 48.5 | 53.0 |
 
   Short solutions are nearly untouched at 128; damage concentrates in the longer ones.
-- [E] Proposed manual tags (to be confirmed by a human in `error_analysis.csv`):
+- [E] Manual tags (all 91 confirmed by Alexander, 2026-12-16; `human_tag` in `error_analysis.csv`):
 
 | Tag | Baseline (24) | oldest-64 losses (48) | oldest-128 losses (19) |
 |---|---|---|---|
