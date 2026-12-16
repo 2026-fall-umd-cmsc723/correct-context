@@ -24,6 +24,22 @@ Section order follows `template.tex`; points to cover are in `outline.md`.
 
 We compared multiple KV cache eviction policies ranging from no eviction (baseline) to recency, random, keynorm, and attention based. The baseline which kept the KV cache fully intact was measured using a Qwen2.5-Math-1.5B-Instruct model against 200 GSM8K test set problems selected at random from the set's 1,319 problems with a seed of 0. For repeatability and comparability across policies, each policy attempted the same 200 randomly selected problems with greedy decoding at 1,024 max tokens. Our baseline had an accuracy of 88.0%, 176/200, with a 95% Wilson interval from 83-92%. Only 2 of the 200 problems, 1%, encountered the 1,024 max token length whereas the median solution length was 296 tokens. Hitting the token cap, at about three times the median solution length, says less about the response running out of room, and more about encountering a failure mode. Specifically, trials reaching the max token length were degenerate, responses that started clean but within the first sentence started repeating the same token until the cap.
 
+For each policy, we applied a property called budget ranging from 16, 32, 64, 128, up to 256 (each doubling the previous).
+
+The budget is the number of tokens the solution can hold before the eviction policy starts removing entries from the cache, never evicting prompt tokens.
+
+These budget values were chosen using the median solution length of 296 tokens such that most of the cache remains intact at max budget while the minimum budget evicts almost everything.
+
+As for the policies, we have a random policy which randomly removes cache entries and acts as our control group to demonstrate comparisons to the other policies.
+
+Second, a recency or oldest policy which removes the oldest cache entries first (excluding the prompt).
+
+Third, we experimented using the keynorm. Taking the average length of a key vector across each layer and attention head for a specific token gives us a keynorm. In the work of Devoto et al. (2024) it was shown that a small keynorm was correlated with receiving more attention later and we used that as a proxy for identifying tokens that should stay in the cache.
+
+And, finally, an attention based eviction method. As a token is generated, each token attends to all the previous tokens in the cache. This policy adds up the attention of each entry, summed over all layers and attention heads and evicts the least attended tokens, protecting the most recent tokens from eviction as recommended by the H2O paper (Zhang et al., 2023).
+
+With regard to tuning, the model was taken off-the-shelf and budgets were fixed before running and reporting all five experimental results. Additionally, we implemented the protected recent-window variant of the keynorm and random policies after seeing their less than 5% accuracy at budget 64 and observing most outputs were looping until they met their token cap.
+
 
 ## 6. Your approach
 
