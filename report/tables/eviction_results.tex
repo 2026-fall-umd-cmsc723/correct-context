@@ -1,0 +1,22 @@
+% Accuracy (%) on 200 GSM8K test problems, float32. Source: summary_all.csv in the two
+% runs/evict_..._eager run folders (scripts/combine_summary.py). Caption left for the authors.
+\begin{table*}[t]
+\centering
+\begin{tabular}{rcccccc}
+\toprule
+ & & & \multicolumn{2}{c}{recent window} & \multicolumn{2}{c}{no window} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Budget & oldest & attention & keynorm & random & keynorm & random \\
+\midrule
+16  & 15.5 & 16.5 & --   & --   & 0.0  & 0.0  \\
+32  & 39.5 & 20.5 & 23.0 & 25.5 & 1.0  & 1.0  \\
+64  & 66.0 & 39.0 & 45.5 & 48.0 & 0.5  & 3.0  \\
+128 & 80.5 & 68.0 & 62.0 & 71.0 & 8.5  & 15.0 \\
+256 & 87.5 & 85.0 & 84.0 & 85.5 & 49.5 & 57.5 \\
+\midrule
+Full cache & \multicolumn{6}{c}{88.0} \\
+\bottomrule
+\end{tabular}
+\caption{}
+\label{tab:eviction}
+\end{table*}

@@ -43,6 +43,10 @@ With regard to tuning, the model was taken off-the-shelf and budgets were fixed 
 
 ## 6. Your approach
 
+Unfortunately, none of the eviction policies beat baseline (Table 1). However, the evict oldest policy performed best compared to the other eviction strategies, while all of them had rapidly degrading performance as the budget decreased. For example, notice in Figure 2 that at budget 64 and below we start reaching the max token length for about 99% of plain keynorm and plain random's trials whose solutions eventually degenerate, looping on the same token until reaching the cap.
+
+Notice our oldest policy only lost a single problem from baseline while evicting about 16% of the cache at max budget. At half that budget, 128, the same policy gained 4 problems and lost 19 against the baseline while evicting about 54% of the cache. Finally, observe plain keynorm and plain random whose accuracy never rose above 60% for any of the budgets and lowering to a staggering 0% on the minimum budget with high degeneracy.
+
 
 ## 7. Error analysis
 
