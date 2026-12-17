@@ -54,6 +54,8 @@ In our first set of trials, run with PyTorch \cite{paszke2019pytorch} on a MacBo
 
 ## 7. Error analysis
 
+To understand how our eviction policies failed, we read and labelled 91 failures, categorizing them to compare baseline failures to policy failures. The 91 failures were broken down into 24 baseline failures which is the complement of the 176 of 200 correct answers the baseline produced, and further into two groups of the evict oldest policy (48 at budget 64 and 19 at budget 128) where they answered wrong and the baseline was correct. In the baseline's (no eviction) case, most failures were categorized as misreading the question (11 of 24) and an arithmetic or reasoning error (8 of 24) while less often were looping to the token cap (2) and stranger, three of the baseline's "failures" were not clearly the model's fault: in one the expected answer was actually incorrect and in two the question was ambiguous. In contrast, the evict oldest policy loses to baseline mostly because it lost track of a previous computation which makes perfect sense as those older tokens would be evicted. Even worse, the plain keynorm fails by looping to its token cap on almost every failure it had at budget 64. Ultimately, our eviction policies fail in various ways ranging from predictable such as losing a long-range intermediate result to a degenerate behavior.
+
 
 ## 8. Contributions of group members
 

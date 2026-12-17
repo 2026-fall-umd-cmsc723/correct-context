@@ -269,6 +269,11 @@ analysis of 100-200 failures; the lists of failed problems are ready for someone
 | answer_format | 0 | 1 | 1 |
 | gold_questionable | 3 | 0 | 0 |
 
+  The 3 `gold_questionable` rows, checked against the dataset's own worked solutions: one is a
+  plain dataset error (test item 454: solution says 4 + 1 = 5 apples a day, so 150; correct is 240),
+  two are ambiguous questions where the model took the other reasonable reading (187: compound vs
+  simple interest; 93: 10% faster speed vs 10% less time).
+
   `lost_earlier_result`: the solution computes a value correctly, then a later step uses a
   different number for it (often after restating a step it already did). It accounts for about
   three quarters of the eviction losses and none of the baseline failures. Baseline failures are

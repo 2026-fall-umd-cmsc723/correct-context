@@ -241,7 +241,7 @@ baseline,gsm8k-test-666,"Rayna has 60 more dollars than Kassidy, and Kassidy has
      \]
 
 If additional information were provided to determine \( A \), we could substitute that value into the formula to get a numerical answer.",
-baseline,gsm8k-test-454,Marin and his neighbor Nancy each eat 4 apples a day. How many apples do they eat in 30 days?,150,240,240,230,0,0,gold_questionable,4 apples x 2 people x 30 days = 240; gold says 150,gold_questionable,,"To determine the total number of applesMarin and Nancy eat in 30 days, we can break the problem down into smaller, manageable steps.
+baseline,gsm8k-test-454,Marin and his neighbor Nancy each eat 4 apples a day. How many apples do they eat in 30 days?,150,240,240,230,0,0,gold_questionable,4 apples x 2 people x 30 days = 240; gold says 150,gold_questionable,dataset answer is wrong: its solution says 4 + 1 = 5 apples a day; 4 x 2 x 30 = 240,"To determine the total number of applesMarin and Nancy eat in 30 days, we can break the problem down into smaller, manageable steps.
 
 1. Calculate the number of apples each person eats in one day.
    -Marin eats 4 apples a day.
@@ -333,7 +333,7 @@ Thus, the height of the roof from the second floor's floor is:
 \[
 \boxed{180}
 \]",
-baseline,gsm8k-test-187,"Mandy owes Benedict $100. They agreed to have monthly interest of 2%. If Mandy was able to pay it after 3 months, how much should she give to Benedict?",106,106.12,106.12,396,0,0,gold_questionable,compound interest 106.12; gold uses simple interest,gold_questionable,,"To determine how much Mandy should give to Benedict after 3 months, we need to calculate the interest accrued each month and then find the total amount owed after 3 months.
+baseline,gsm8k-test-187,"Mandy owes Benedict $100. They agreed to have monthly interest of 2%. If Mandy was able to pay it after 3 months, how much should she give to Benedict?",106,106.12,106.12,396,0,0,gold_questionable,compound interest 106.12; gold uses simple interest,gold_questionable,"ambiguous question: model compounds the interest (106.12), dataset uses simple interest (106)","To determine how much Mandy should give to Benedict after 3 months, we need to calculate the interest accrued each month and then find the total amount owed after 3 months.
 
 1. **Initial Amount**: Mandy owes Benedict $100.
 
@@ -644,7 +644,7 @@ Now that we have the age of the younger triplet, we can find the age of the twin
 \[ T = 25.5 \]
 
 Therefore, the age of one of the twins is \(\boxed{25.5}\).",
-baseline,gsm8k-test-93,"Lee used to be able to run the 400-meter hurdles two seconds faster than Gerald would run the 400-meter hurdles.  But Gerald changed his diet, which improved his speed by 10%.  If Lee runs the 400-meter hurdles in 38 seconds, how fast can Gerald, with his improved diet, run the 400-meter hurdles, in seconds?",36,36.36,36.36,438,0,0,gold_questionable,10% faster speed gives 36.36 s; gold takes 10% off the time,gold_questionable,,"To determine how fast Gerald can run the 400-meter hurdles after his diet improvement, we need to follow these steps:
+baseline,gsm8k-test-93,"Lee used to be able to run the 400-meter hurdles two seconds faster than Gerald would run the 400-meter hurdles.  But Gerald changed his diet, which improved his speed by 10%.  If Lee runs the 400-meter hurdles in 38 seconds, how fast can Gerald, with his improved diet, run the 400-meter hurdles, in seconds?",36,36.36,36.36,438,0,0,gold_questionable,10% faster speed gives 36.36 s; gold takes 10% off the time,gold_questionable,"ambiguous question: model makes the speed 10% faster (36.36 s), dataset takes 10% off the time (36 s)","To determine how fast Gerald can run the 400-meter hurdles after his diet improvement, we need to follow these steps:
 
 1. Determine how long it took Gerald to run the 400-meter hurdles before his diet improvement.
 2. Calculate Gerald's new speed after the diet improvement.
