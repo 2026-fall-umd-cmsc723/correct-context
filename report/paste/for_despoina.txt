@@ -1,0 +1,26 @@
+Eviction results (Alexander's runs). Qwen2.5-Math-1.5B-Instruct, 200 GSM8K test problems
+(seed 0), zero-shot, greedy, 1,024 new-token cap, float32. Prompt entries are never evicted.
+Budget = max generated-token entries kept. Accuracy in %. Full cache: 88.0 (176/200).
+
+Budget | oldest | attention | keynorm+win | random+win | keynorm | random
+       | window | (H2O)     |             |            | no win  | no win
+-------+--------+-----------+-------------+------------+---------+-------
+    16 |  15.5  |   16.5    |      -      |     -      |   0.0   |  0.0
+    32 |  39.5  |   20.5    |    23.0     |   25.5     |   1.0   |  1.0
+    64 |  66.0  |   39.0    |    45.5     |   48.0     |   0.5   |  3.0
+   128 |  80.5  |   68.0    |    62.0     |   71.0     |   8.5   | 15.0
+   256 |  87.5  |   85.0    |    84.0     |   85.5     |  49.5   | 57.5
+
+"+win" = newest half of the budget protected from eviction. H2O has that built in.
+oldest = sliding window over generated tokens (prompt kept).
+keynorm = keep lowest key L2 norm (Devoto et al. 2024), averaged over layers and heads.
+
+Outputs hitting the token cap: keynorm/random without a window 99% at budget 64 and below;
+with the window 12% or less; oldest 2.5% at 64.
+
+Error analysis, 91 failures hand-labelled: of the problems oldest lost vs the full cache,
+37/48 (budget 64) and 13/19 (budget 128) computed a value correctly and later used a
+different number for it. None of the 24 full-cache failures look like that.
+
+Repo (public): https://github.com/2026-fall-umd-cmsc723/correct-context
+Figures: report/figures/   Tables (LaTeX): report/tables/   My text blocks: report/paste/

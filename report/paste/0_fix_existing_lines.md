@@ -1,6 +1,6 @@
 # Fixes to lines already in Overleaf (do these before pasting the blocks)
 
-Two small edits in the bullet list under "Baselines > Eviction". Use Overleaf's search (Cmd+F)
+Three small edits in the bullet list under "Baselines > Eviction". Use Overleaf's search (Cmd+F)
 to find each line.
 
 ## 1. Key-norm bullet: the direction is reversed and the citation is missing
@@ -23,3 +23,15 @@ Delete this whole line:
     \item \todo{(will add more from Alex's draft in an hour)}
 
 Why: the text it was waiting for is block 1, which goes below the list.
+
+## 3. Windowed bullet: fill in the window sizes
+
+Find:
+
+    ($W \in \{128, 256, ...\}$ \todo{will add everything we tried},
+
+Replace with:
+
+    ($W \in \{16, 32, 64, 128, 256\}$),
+
+Why: those are the budgets we ran. This also closes a bracket that was left open.
