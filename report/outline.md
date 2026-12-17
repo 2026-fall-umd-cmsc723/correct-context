@@ -230,9 +230,9 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
   prompts, and here the prompt is never evicted.
 - Plots (made by `uv run --with matplotlib python scripts/plots.py`, files in `report/figures/` as
   PDF and PNG):
-  `accuracy_vs_budget` (one line per policy, 95% intervals, baseline band),
-  `cap_rate_vs_budget` (share of outputs hitting the token cap),
-  `accuracy_vs_kept` (same accuracies against the share of generated cache kept).
+  `eviction_accuracy_vs_budget` (one line per policy, 95% intervals, baseline band),
+  `eviction_cap_rate_vs_budget` (share of outputs hitting the token cap),
+  `eviction_accuracy_vs_kept` (same accuracies against the share of generated cache kept).
   Dashed lines are the policies without a protected recent window.
 
 ## 7. Error analysis

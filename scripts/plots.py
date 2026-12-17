@@ -148,7 +148,7 @@ def main():
     budget_axis(ax)
     ax.set_ylim(-3, 100)
     style(ax, "Budget (generated tokens kept, log scale)", "Accuracy (%)")
-    finish(fig, ax, out, "accuracy_vs_budget")
+    finish(fig, ax, out, "eviction_accuracy_vs_budget")
 
     fig, ax = plt.subplots(figsize=size)
     ax.axhline(100 * base_row["truncated_rate"], color=MUTED, linewidth=1.0, linestyle=":", zorder=1,
@@ -157,7 +157,7 @@ def main():
     budget_axis(ax)
     ax.set_ylim(-3, 103)
     style(ax, "Budget (generated tokens kept, log scale)", "Outputs hitting the token cap (%)")
-    finish(fig, ax, out, "cap_rate_vs_budget")
+    finish(fig, ax, out, "eviction_cap_rate_vs_budget")
 
     fig, ax = plt.subplots(figsize=size)
     baseline_band(ax, base_row)
@@ -173,7 +173,7 @@ def main():
     ax.set_xlim(-3, 100)
     ax.set_ylim(-3, 100)
     style(ax, "Generated cache entries kept at the end (%)", "Accuracy (%)")
-    finish(fig, ax, out, "accuracy_vs_kept")
+    finish(fig, ax, out, "eviction_accuracy_vs_kept")
 
     print(f"\nfull cache: {100 * base_row['accuracy']:.1f}%")
     print(f"{'series':24s}" + "".join(f"{b:>8d}" for b in BUDGETS))
