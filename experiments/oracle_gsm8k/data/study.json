@@ -1,0 +1,154 @@
+{
+  "dataset": "openai/gsm8k",
+  "dataset_config": "main",
+  "split": "train",
+  "cap": 2048,
+  "seed": 42,
+  "phrases": {
+    "b": "Wait, that step was wrong. Let me reconsider.",
+    "c": "Let me check that step again."
+  },
+  "models": {
+    "qwen25": {
+      "repo": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+      "revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+      "context": 4096,
+      "thinking": false,
+      "count": 500,
+      "source_counts": {
+        "source": 6000,
+        "ambiguous_excluded": 6,
+        "wrong": 652,
+        "eligible_final_answer": 523,
+        "eligible_reasoning": 55,
+        "no_explicit_wrong_numeric_answer": 45,
+        "no_verified_span": 29
+      },
+      "upstream_cohort_sha256": "855bc91d022542b433862a5896dc5844a0f0765541ce94c74dce9dab94e77c39",
+      "selection_seed": 7839,
+      "cue_ids": {
+        "b": [
+          271,
+          14190,
+          11,
+          429,
+          3019,
+          572,
+          4969,
+          13,
+          6771,
+          752,
+          39075,
+          382
+        ],
+        "c": [
+          271,
+          10061,
+          752,
+          1779,
+          429,
+          3019,
+          1549,
+          382
+        ]
+      },
+      "stages": {
+        "main": {
+          "shards": 10,
+          "arms": [
+            "unedited",
+            "keep_reconsider",
+            "delete",
+            "reconsider",
+            "check",
+            "keep_check"
+          ]
+        }
+      },
+      "draws": [
+        0
+      ],
+      "sampling": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": 0
+      },
+      "cohort_sha256": "2086acf4cdff649dcb2a545f9c17ae883ef880b0283a7744b5475018a9ae694d",
+      "reference_sha256": "0420610a6df7d39dfda42eb4e9125286af4dbc4e04fe4722148d9ca7b1e8c3bb"
+    },
+    "qwen3": {
+      "repo": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "context": 4096,
+      "thinking": true,
+      "count": 500,
+      "source_counts": {
+        "source": 2400,
+        "wrong": 934,
+        "eligible_final_answer": 287,
+        "eligible_reasoning": 418,
+        "no_explicit_wrong_numeric_answer": 213,
+        "ambiguous_excluded": 6,
+        "no_verified_span": 16
+      },
+      "upstream_cohort_sha256": "a2146b8eb549d10568f350d890a6453c39e93b21514a1f9e44cc7a700bfd3e1e",
+      "selection_seed": 7839,
+      "cue_ids": {
+        "b": [
+          271,
+          14190,
+          11,
+          429,
+          3019,
+          572,
+          4969,
+          13,
+          6771,
+          752,
+          39075,
+          382
+        ],
+        "c": [
+          271,
+          10061,
+          752,
+          1779,
+          429,
+          3019,
+          1549,
+          382
+        ]
+      },
+      "stages": {
+        "main": {
+          "shards": 20,
+          "arms": [
+            "unedited",
+            "keep_reconsider",
+            "delete",
+            "reconsider",
+            "check"
+          ]
+        },
+        "keep-check": {
+          "shards": 4,
+          "arms": [
+            "keep_check"
+          ]
+        }
+      },
+      "draws": [
+        0,
+        1
+      ],
+      "sampling": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20
+      },
+      "cohort_sha256": "4ba1e2fdc8b982fa46031d94b5aa04327b0f30f34220d6ffbbf36c1f91ea2af8",
+      "reference_sha256": "496adf3288d3691ec3cc0c251b7e02933ec538e207d8959550a58392e3a4e87d"
+    }
+  },
+  "harness_commit": "d6de81643928d653435c431bae19945d41d32520"
+}
