@@ -1,0 +1,16 @@
+% Accuracy (%) by baseline solution length; the 200 problems split into thirds (67, 67, 66).
+% Source: per-problem .jsonl files in runs/evict_..._eager. Caption left for the authors.
+\begin{table}[t]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Baseline solution length & Full cache & oldest-128 & oldest-64 \\
+\midrule
+125--263 tokens   & 92.5 & 91.0 & 85.1 \\
+264--334 tokens   & 94.0 & 82.1 & 64.2 \\
+335--1,024 tokens & 77.3 & 68.2 & 48.5 \\
+\bottomrule
+\end{tabular}
+\caption{}
+\label{tab:length}
+\end{table}
