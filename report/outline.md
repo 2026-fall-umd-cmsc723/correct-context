@@ -198,11 +198,12 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
   Plain `keynorm` is no better than plain `random` and is worse at 128 (5 vs 18 discordant,
   p=0.01) and 256 (16 vs 32, p=0.03).
 - [E] Result 3 (`F32W`): protecting the newest half of the budget removes the collapse (looping
-  3.5% or less at every budget; outputs hitting the cap 12% or less), so the collapse came from evicting the newest tokens.
+  7.5% or less at every budget, 3.5% or less from budget 32 up; outputs hitting the cap 12% or less
+  from 32 up, 15.5% and 28.5% at budget 16), so the collapse came from evicting the newest tokens.
 
 | Budget | oldest | attention | keynorm + window | random + window |
 |---|---|---|---|---|
-| 16 | 15.5 | 16.5 | not run | not run |
+| 16 | 15.5 | 16.5 | 17.5 | 21.0 |
 | 32 | 39.5 | 20.5 | 23.0 | 25.5 |
 | 64 | 66.0 | 39.0 | 45.5 | 48.0 |
 | 128 | 80.5 | 68.0 | 62.0 | 71.0 |
@@ -212,8 +213,10 @@ Accuracy in %, 200 problems, float32, full-cache baseline 88.0.
 - [E] Result 4: `keynorm` + window never beats `random` + window. At 128 it is worse (12 problems
   only keynorm solved, 30 only random solved, p=0.008); at 32, 64 and 256 no difference (18 vs 23,
   29 vs 34, 2 vs 5).
-- [E] Result 5: spending the whole budget on recent tokens beats half recent plus half selected,
-  for every selector. Discordant pairs, `oldest` first:
+- [E] Result 5: from budget 32 up, spending the whole budget on recent tokens beats half recent plus
+  half selected, for every selector. At budget 16 it does not: `random`+window 21.0%, `keynorm`+window
+  17.5%, `attention` 16.5%, `oldest` 15.5%, none of the gaps significant (`oldest` vs `random`+window
+  13/24, p=0.10; `keynorm`+window vs `random`+window 9/16, p=0.23). Discordant pairs, `oldest` first:
   vs `random`+window: 46/18 at 32 (p=0.0006), 52/16 at 64 (p<0.0001), 30/11 at 128 (p=0.004), 5/1 at 256 (n.s.).
   vs `keynorm`+window: 47/14 at 32, 60/19 at 64, 45/8 at 128 (all p<0.0001), 8/1 at 256 (p=0.04).
   vs `attention`: 49/11 at 32, 62/8 at 64 (both p<0.0001), 37/12 at 128 (p=0.0005), 7/2 at 256 (n.s.).

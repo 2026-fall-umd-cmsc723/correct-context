@@ -5,7 +5,7 @@ Budget = max generated-token entries kept. Accuracy in %. Full cache: 88.0 (176/
 Budget | oldest | attention | keynorm+win | random+win | keynorm | random
        | window | (H2O)     |             |            | no win  | no win
 -------+--------+-----------+-------------+------------+---------+-------
-    16 |  15.5  |   16.5    |      -      |     -      |   0.0   |  0.0
+    16 |  15.5  |   16.5    |    17.5     |   21.0     |   0.0   |  0.0
     32 |  39.5  |   20.5    |    23.0     |   25.5     |   1.0   |  1.0
     64 |  66.0  |   39.0    |    45.5     |   48.0     |   0.5   |  3.0
    128 |  80.5  |   68.0    |    62.0     |   71.0     |   8.5   | 15.0
@@ -16,7 +16,7 @@ oldest = sliding window over generated tokens (prompt kept).
 keynorm = keep lowest key L2 norm (Devoto et al. 2024), averaged over layers and heads.
 
 Outputs hitting the token cap: keynorm/random without a window 99% at budget 64 and below;
-with the window 12% or less; oldest 2.5% at 64.
+with the window 5% or less at 64 and up (12% at 32, up to 28.5% at 16); oldest 2.5% at 64.
 
 Error analysis, 91 failures hand-labelled: of the problems oldest lost vs the full cache,
 37/48 (budget 64) and 13/19 (budget 128) computed a value correctly and later used a

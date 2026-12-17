@@ -9,14 +9,10 @@
   "prompt_style": "user",
   "attn_implementation": "eager",
   "policies": [
-    "keynorm",
     "random"
   ],
   "budgets": [
-    128,
-    64,
-    256,
-    32
+    16
   ],
   "ratios": [],
   "layers": null,
